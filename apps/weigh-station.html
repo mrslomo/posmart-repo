@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>POSMART — สถานีชั่งน้ำหนัก</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1117;--bg2:#161b27;--bg3:#1e2438;--bg4:#252d42;
+  --white:#fff;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;--g400:#94a3b8;--g500:#64748b;--g700:#334155;--g900:#0f172a;
+  --blue:#2563eb;--blue2:#1d4ed8;--blue-l:#1e3a6e;
+  --green:#16a34a;--green2:#15803d;
+  --red:#ef4444;--amber:#f59e0b;--teal:#14b8a6;--purple:#8b5cf6;--orange:#f97316;
+  --accent:#4ade80;--accent2:#60a5fa;
+  --font:'Noto Sans Thai',sans-serif;--mono:'IBM Plex Mono',monospace;
+  --r:10px;--r2:14px;--r3:20px;
+  --sh:0 4px 16px rgba(0,0,0,.35);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+html{height:100%;background:#000}
+body{font-family:var(--font);color:var(--white);font-size:14px;-webkit-font-smoothing:antialiased;min-height:100dvh;background:var(--bg);overflow-x:hidden}
+
+/* ─── TOPBAR ────────────────────── */
+.topbar{
+  background:var(--bg2);border-bottom:1px solid rgba(255,255,255,.06);
+  height:52px;display:flex;align-items:center;padding:0 14px;gap:10px;
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-ico{width:30px;height:30px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;font-weight:900;flex-shrink:0}
+.logo-txt{font-size:15px;font-weight:900}
+.station-badge{background:rgba(20,184,166,.15);border:1px solid rgba(20,184,166,.3);color:var(--teal);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:800}
+.spacer{flex:1}
+.conn-btn{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:700;color:var(--g400);cursor:pointer;transition:all .13s}
+.conn-btn:hover{border-color:var(--teal);color:var(--teal)}
+.conn-btn.live{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.3);color:var(--accent)}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--g500)}
+.conn-dot.on{background:var(--accent);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.clock{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--g500)}
+
+/* ─── MAIN GRID ─────────────────── */
+.main{display:grid;grid-template-columns:260px 1fr 300px;gap:12px;padding:12px;padding-bottom:calc(12px + var(--safe-b));min-height:calc(100dvh - 52px);align-items:start}
+
+/* ─── PANEL ─────────────────────── */
+.pn{background:var(--bg2);border:1px solid rgba(255,255,255,.07);border-radius:var(--r3);overflow:hidden}
+.pn-hd{padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:8px}
+.pn-hd-ico{font-size:18px}
+.pn-hd-title{font-size:14px;font-weight:800;flex:1}
+.pn-body{padding:13px 14px}
+
+/* ─── PRODUCT LIST ──────────────── */
+.prod-search{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1.5px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 12px;margin-bottom:10px;transition:all .13s}
+.prod-search:focus-within{border-color:var(--teal);background:var(--bg4)}
+.prod-search input{background:none;border:none;outline:none;font-family:var(--font);font-size:13px;font-weight:500;color:var(--white);width:100%}
+.prod-search input::placeholder{color:var(--g500)}
+.cat-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.cpill{padding:4px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:11px;font-weight:700;color:var(--g400);cursor:pointer;user-select:none;transition:all .12s;white-space:nowrap}
+.cpill.on{background:var(--teal);border-color:var(--teal);color:white}
+.plist{display:flex;flex-direction:column;gap:5px;max-height:calc(100dvh - 240px);overflow-y:auto}
+.plist::-webkit-scrollbar{width:3px}
+.plist::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+.prow{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--r2);border:1.5px solid rgba(255,255,255,.06);background:var(--bg3);cursor:pointer;transition:all .13s;user-select:none}
+.prow:hover{border-color:rgba(20,184,166,.4);background:rgba(20,184,166,.06)}
+.prow.sel{border-color:var(--teal);background:rgba(20,184,166,.1);box-shadow:0 0 0 2px rgba(20,184,166,.15)}
+.prow:active{transform:scale(.97)}
+.prow-img{width:40px;height:40px;border-radius:9px;overflow:hidden;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.prow-img img{width:100%;height:100%;object-fit:cover}
+.prow-info{flex:1;min-width:0}
+.prow-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow-sub{font-size:10px;color:var(--g500);margin-top:1px}
+.prow-price{font-size:13px;font-weight:900;color:var(--teal);white-space:nowrap}
+.prow-check{color:var(--teal);font-size:16px;display:none}
+.prow.sel .prow-check{display:block}
+
+/* ─── CENTER: SCALE ─────────────── */
+.scale-machine{background:var(--bg2);border:1px solid rgba(255,255,255,.07);border-radius:var(--r3);overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.4)}
+
+/* Machine top panel */
+.machine-top{background:var(--g900);padding:16px 20px 0}
+.machine-label{font-size:9px;font-weight:800;letter-spacing:3px;color:var(--g700);text-transform:uppercase;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+
+/* Big weight display */
+.weight-disp{text-align:center;padding:24px 20px 16px;background:var(--g900)}
+.weight-num{font-family:var(--mono);font-size:96px;font-weight:700;letter-spacing:8px;line-height:1;transition:color .2s;text-shadow:0 0 30px currentColor}
+.wn-st{color:#4ade80}
+.wn-un{color:#fbbf24}
+.wn-z{color:#1e293b;text-shadow:none}
+.wn-ol{color:#f87171;font-size:56px}
+.weight-unit-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.weight-unit{font-size:16px;font-weight:600;color:var(--g600,#475569);letter-spacing:2px}
+.weight-pill{padding:3px 13px;border-radius:20px;font-size:11px;font-weight:800;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--g500)}
+.weight-pill.st{color:#4ade80;border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.07)}
+.weight-pill.un{color:#fbbf24;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.07)}
+.weight-pill.ol{color:#f87171;border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.08)}
+
+/* Selected product bar */
+.sel-bar{background:var(--bg3);padding:12px 18px;border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:12px}
+.sel-bar-img{width:42px;height:42px;border-radius:9px;overflow:hidden;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sel-bar-img img{width:100%;height:100%;object-fit:cover}
+.sel-bar-info{flex:1;min-width:0}
+.sel-bar-name{font-size:14px;font-weight:800;color:var(--white)}
+.sel-bar-sub{font-size:11px;color:var(--g400);margin-top:1px}
+.sel-bar-total{text-align:right}
+.sel-bar-total-lbl{font-size:9px;color:var(--g600,#475569);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.sel-bar-total-amt{font-family:var(--mono);font-size:24px;font-weight:700;color:#4ade80}
+.sel-bar-empty{font-size:13px;color:var(--g700);text-align:center;padding:8px 0;width:100%}
+
+/* Machine controls */
+.machine-controls{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;border-top:1px solid rgba(255,255,255,.05);background:var(--bg2)}
+.mc-btn{padding:11px 8px;border-radius:var(--r2);border:none;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .13s;user-select:none}
+.mc-btn:active{transform:scale(.95)}
+.mc-conn{background:rgba(37,99,235,.2);border:1px solid rgba(37,99,235,.3);color:var(--accent2)}
+.mc-conn:hover{background:rgba(37,99,235,.3)}
+.mc-conn.live{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.3);color:#f87171}
+.mc-tare{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--g400)}
+.mc-tare:hover{background:rgba(255,255,255,.1);color:var(--white)}
+.mc-sim{background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.25);color:#c4b5fd}
+.mc-sim:hover{background:rgba(139,92,246,.25)}
+
+/* PRINT BUTTON — the big one */
+.print-section{padding:12px 14px;border-top:1px solid rgba(255,255,255,.05)}
+.print-qty-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pq-label{font-size:12px;font-weight:700;color:var(--g400)}
+.pq-btn{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:var(--white);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;transition:all .12s}
+.pq-btn:hover{background:rgba(255,255,255,.12)}
+.pq-btn:active{transform:scale(.92)}
+.pq-num{font-family:var(--mono);font-size:20px;font-weight:700;min-width:36px;text-align:center}
+.pq-spacer{flex:1}
+.pq-expire{font-size:11px;color:var(--g500)}
+.print-btn{width:100%;padding:16px;border-radius:var(--r2);border:none;font-family:var(--font);font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .15s;user-select:none}
+.print-btn.ready{background:var(--green);color:white;box-shadow:0 4px 24px rgba(22,163,74,.45)}
+.print-btn.ready:hover{background:var(--green2)}
+.print-btn.ready:active{transform:scale(.97)}
+.print-btn.off{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--g700);cursor:not-allowed}
+.print-btn-ico{font-size:22px}
+
+/* BC preview strip */
+.bc-strip{padding:10px 16px;background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:11px;color:var(--g600,#475569);display:flex;align-items:center;gap:8px}
+.bc-strip-val{color:#60a5fa;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ─── RIGHT: QUEUE ──────────────── */
+.queue-hd-actions{display:flex;gap:6px}
+.qbtn{padding:5px 10px;border-radius:7px;border:none;font-family:var(--font);font-size:11px;font-weight:800;cursor:pointer;transition:all .12s}
+.qbtn-all{background:rgba(37,99,235,.2);border:1px solid rgba(37,99,235,.3);color:var(--accent2)}
+.qbtn-all:hover{background:rgba(37,99,235,.3)}
+.qbtn-clr{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171}
+.qbtn-clr:hover{background:rgba(239,68,68,.2)}
+.q-cnt{background:var(--teal);color:white;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:800}
+.queue-list{display:flex;flex-direction:column;gap:8px;max-height:calc(100dvh - 200px);overflow-y:auto;padding-right:2px}
+.queue-list::-webkit-scrollbar{width:3px}
+.queue-list::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+.queue-empty{text-align:center;padding:40px 0;color:var(--g600,#475569)}
+.queue-empty-ico{font-size:36px;opacity:.35;margin-bottom:8px}
+
+/* QUEUE ITEM */
+.qi{background:var(--bg3);border:1px solid rgba(255,255,255,.07);border-radius:var(--r2);overflow:hidden;animation:slideDown .2s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.qi-hd{padding:9px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.05)}
+.qi-num{font-family:var(--mono);font-size:10px;color:var(--g500);font-weight:600}
+.qi-name{font-size:12px;font-weight:800;flex:1}
+.qi-total{font-family:var(--mono);font-size:14px;font-weight:700;color:#4ade80}
+.qi-actions{display:flex;gap:5px}
+.qi-btn{padding:4px 9px;border-radius:6px;border:none;font-family:var(--font);font-size:10px;font-weight:800;cursor:pointer;transition:all .12s}
+.qi-btn-p{background:rgba(37,99,235,.2);color:var(--accent2);border:1px solid rgba(37,99,235,.3)}
+.qi-btn-p:hover{background:rgba(37,99,235,.3)}
+.qi-btn-d{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.qi-btn-d:hover{background:rgba(239,68,68,.2)}
+
+/* MINI LABEL */
+.mini-label{margin:8px;background:white;color:#111;border-radius:7px;padding:8px 10px;font-family:var(--mono);font-size:8px;line-height:1.7}
+.ml-shop{text-align:center;font-size:11px;font-weight:900;letter-spacing:2px;margin-bottom:2px}
+.ml-prod{text-align:center;font-size:10px;font-weight:700;margin-bottom:3px}
+.ml-ln{border-top:1px dashed #ccc;margin:3px 0}
+.ml-row{display:flex;justify-content:space-between;font-size:8px}
+.ml-row.big{font-size:12px;font-weight:900}
+.ml-bars{display:flex;align-items:flex-end;justify-content:center;height:30px;margin:3px 0;gap:0}
+.ml-b{background:#000;display:inline-block}
+.ml-bc{text-align:center;font-size:8px;letter-spacing:1px}
+.ml-ft{text-align:center;font-size:7px;color:#999;margin-top:3px}
+
+/* ─── CONN MODAL ────────────────── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:500}
+.modal-bg.open{display:flex;animation:fadeIn .15s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:var(--r3);padding:0;width:440px;max-width:95vw;box-shadow:0 32px 80px rgba(0,0,0,.6);overflow:hidden}
+.modal-hd{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:800}
+.modal-x{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.07);border:none;cursor:pointer;font-size:15px;color:var(--g400);display:flex;align-items:center;justify-content:center}
+.modal-body{padding:16px 20px}
+.tab-toggle{display:flex;background:rgba(255,255,255,.06);border-radius:var(--r);padding:3px;gap:3px;margin-bottom:14px}
+.tt{flex:1;padding:8px;border-radius:8px;border:none;background:none;font-family:var(--font);font-size:12px;font-weight:700;color:var(--g500);cursor:pointer;transition:all .13s}
+.tt.on{background:var(--bg4);color:var(--teal);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.mfg{margin-bottom:11px}
+.mfg label{display:block;font-size:10px;font-weight:800;color:var(--g500);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.mfi{width:100%;padding:9px 12px;border-radius:var(--r);border:1.5px solid rgba(255,255,255,.1);background:var(--bg3);font-family:var(--font);font-size:14px;color:var(--white);outline:none;transition:all .13s}
+.mfi:focus{border-color:var(--teal);background:var(--bg4)}
+select.mfi{color:var(--white)}
+.mfrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.modal-ft{padding:13px 20px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:8px}
+.mbtn{flex:1;padding:11px;border-radius:var(--r2);border:none;font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;transition:all .13s}
+.mbtn-c{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--g400)}
+.mbtn-o{flex:2;background:var(--teal);color:white}
+.mbtn-o:hover{background:#0f9788}
+.mbtn:active{transform:scale(.97)}
+
+/* ─── PRINT SHEET ───────────────── */
+.print-sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;z-index:600;flex-direction:column;gap:16px}
+.print-sheet-bg.open{display:flex}
+.print-sheet-box{background:white;border-radius:var(--r3);padding:28px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.5);animation:popIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.ps-icon{font-size:64px;margin-bottom:10px;display:block;animation:bounce .5s ease .1s}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(-7px)}}
+.ps-title{font-size:18px;font-weight:900;color:#111;margin-bottom:4px}
+.ps-sub{font-size:13px;color:#666}
+.print-sheet-label{background:white;border-radius:var(--r2);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+
+/* ─── RESPONSIVE ────────────────── */
+@media(max-width:1100px){.main{grid-template-columns:240px 1fr 260px}}
+@media(max-width:900px){.main{grid-template-columns:1fr;grid-template-rows:auto auto auto};.plist{max-height:260px};.queue-list{max-height:none}}
+@media(max-width:640px){.main{padding:10px;gap:10px};.weight-num{font-size:68px;letter-spacing:4px};.topbar .station-badge{display:none}}
+
+select{color:var(--white)}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-ico">⚖</div>
+    <span class="logo-txt">สถานีชั่ง</span>
+    <span class="station-badge">Weigh &amp; Label</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="conn-btn" id="connBtn" onclick="openModal('connModal')">
+    <div class="conn-dot" id="connDot"></div>
+    <span id="connTxt">เชื่อมต่อเครื่องชั่ง</span>
+  </div>
+  <div class="clock" id="clock">--:--</div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: PRODUCT SELECT -->
+  <div class="pn">
+    <div class="pn-hd"><span class="pn-hd-ico">📋</span><span class="pn-hd-title">เลือกสินค้า</span></div>
+    <div class="pn-body" style="padding-bottom:0">
+      <div class="prod-search"><span style="color:var(--g500)">🔍</span><input id="ps" type="text" placeholder="ค้นหา..." oninput="renderProds()"></div>
+      <div class="cat-row" id="catRow"></div>
+    </div>
+    <div class="pn-body" style="padding-top:6px"><div class="plist" id="plist"></div></div>
+  </div>
+
+  <!-- CENTER: SCALE MACHINE -->
+  <div class="scale-machine">
+    <!-- Machine label bar -->
+    <div class="machine-top">
+      <div class="machine-label">
+        <span>DIGITAL WEIGHING SCALE</span>
+        <span id="scStLbl" style="color:var(--g700)">● STANDBY</span>
+      </div>
+    </div>
+
+    <!-- Weight display -->
+    <div class="weight-disp">
+      <div class="weight-num wn-z" id="wNum">0.000</div>
+      <div class="weight-unit-row">
+        <span class="weight-unit">kg</span>
+        <div class="weight-pill" id="wPill">— รอสัญญาณ —</div>
+      </div>
+    </div>
+
+    <!-- Selected product -->
+    <div class="sel-bar" id="selBar"><div class="sel-bar-empty">← กรุณาเลือกสินค้า</div></div>
+
+    <!-- Controls -->
+    <div class="machine-controls">
+      <button class="mc-btn mc-conn" id="mcConn" onclick="openModal('connModal')">🔌 เชื่อมต่อ</button>
+      <button class="mc-btn mc-tare" onclick="sendTare()">↺ TARE</button>
+      <button class="mc-btn mc-sim" onclick="toggleSim()"><span id="simTxt">🎮 Simulate</span></button>
+    </div>
+
+    <!-- Print section -->
+    <div class="print-section">
+      <div class="print-qty-row">
+        <span class="pq-label">จำนวนสติ๊กเกอร์</span>
+        <button class="pq-btn" onclick="chgQty(-1)">−</button>
+        <span class="pq-num" id="printQty">1</span>
+        <button class="pq-btn" onclick="chgQty(1)">+</button>
+        <div class="pq-spacer"></div>
+        <span class="pq-expire" id="expTxt">หมดอายุ: —</span>
+      </div>
+      <button class="print-btn off" id="printBtn" onclick="doPrint()">
+        <span class="print-btn-ico">🏷</span>
+        พิมพ์สติ๊กเกอร์ / ติด Barcode
+      </button>
+    </div>
+
+    <!-- BC preview -->
+    <div class="bc-strip">
+      <span style="color:var(--g700);font-size:10px;font-weight:800;white-space:nowrap">EAN-13</span>
+      <span class="bc-strip-val" id="bcStrip">รอเลือกสินค้าและชั่งน้ำหนัก...</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: QUEUE -->
+  <div class="pn">
+    <div class="pn-hd">
+      <span class="pn-hd-ico">🏷</span>
+      <span class="pn-hd-title">สติ๊กเกอร์รอพิมพ์</span>
+      <span class="q-cnt" id="qCnt">0</span>
+      <div class="queue-hd-actions">
+        <button class="qbtn qbtn-all" onclick="printAll()">พิมพ์ทั้งหมด</button>
+        <button class="qbtn qbtn-clr" onclick="clearQueue()">ล้าง</button>
+      </div>
+    </div>
+    <div class="pn-body">
+      <div class="queue-list" id="qList">
+        <div class="queue-empty"><div class="queue-empty-ico">🏷</div><div style="font-size:13px;font-weight:700">ยังไม่มีสติ๊กเกอร์</div><div style="font-size:12px;margin-top:4px;color:var(--g600,#475569)">เลือกสินค้า → ชั่ง → กดพิมพ์</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT SHEET (success animation + auto print) -->
+<div class="print-sheet-bg" id="printSheet">
+  <div class="print-sheet-box">
+    <span class="ps-icon">🖨</span>
+    <div class="ps-title" id="psTitle">พิมพ์สติ๊กเกอร์แล้ว!</div>
+    <div class="ps-sub" id="psSub">กำลังส่งไปพิมพ์...</div>
+  </div>
+</div>
+
+<!-- CONNECT MODAL -->
+<div class="modal-bg" id="connModal">
+<div class="modal">
+  <div class="modal-hd">
+    <div class="modal-title">🔌 เชื่อมต่อเครื่องชั่ง</div>
+    <button class="modal-x" onclick="closeModal('connModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="tab-toggle">
+      <button class="tt on" id="tt-s" onclick="switchConnTab('serial')">🖥 PC (USB Serial)</button>
+      <button class="tt" id="tt-w" onclick="switchConnTab('wifi')">📡 Tablet (WiFi)</button>
+    </div>
+    <div id="ct-serial">
+      <div style="background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.25);border-radius:var(--r);padding:9px 12px;margin-bottom:11px;font-size:12px;color:#93c5fd">
+        ⚠ ใช้ <b>Google Chrome</b> เท่านั้น — เสียบสาย USB-to-RS232 ก่อน
+      </div>
+      <div class="mfrow">
+        <div class="mfg"><label>Baud Rate</label><select class="mfi" id="baud"><option value="2400">2400</option><option value="4800">4800</option><option value="9600" selected>9600 (ค่าเริ่มต้น)</option><option value="19200">19200</option></select></div>
+        <div class="mfg"><label>Data Bits</label><select class="mfi" id="dbit"><option value="7">7</option><option value="8" selected>8</option></select></div>
+        <div class="mfg"><label>Stop Bits</label><select class="mfi" id="sbit"><option value="1" selected>1</option><option value="2">2</option></select></div>
+        <div class="mfg"><label>Parity</label><select class="mfi" id="par"><option value="none" selected>None</option><option value="even">Even</option><option value="odd">Odd</option></select></div>
+      </div>
+    </div>
+    <div id="ct-wifi" style="display:none">
+      <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--r);padding:9px 12px;margin-bottom:11px;font-size:12px;color:#fcd34d">
+        ต้องมีอุปกรณ์ RS232→WiFi Bridge ก่อน (เช่น USR-WIFI232-T ~800 บาท)
+      </div>
+      <div class="mfrow">
+        <div class="mfg"><label>IP Address</label><input class="mfi" id="wsIp" value="192.168.1.100"></div>
+        <div class="mfg"><label>Port</label><input class="mfi" type="number" id="wsPort" value="8880"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-ft">
+    <button class="mbtn mbtn-c" id="mdDisconn" onclick="disconnect()" style="display:none">✕ ยกเลิก</button>
+    <button class="mbtn mbtn-c" onclick="closeModal('connModal')">ปิด</button>
+    <button class="mbtn mbtn-o" onclick="doConnect()">🔌 เชื่อมต่อ</button>
+  </div>
+</div>
+</div>
+
+<script>
+/* ════ DATA ═══════════════════════════════════ */
+const SHOP='POSMART', SHELF=3;
+const IMG={pork:'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=120&q=70',chicken:'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=120&q=70',fish:'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=120&q=70',shrimp:'https://images.unsplash.com/photo-1565680018093-ebb6b9e17e0f?w=120&q=70',spinach:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=120&q=70',tomato:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=120&q=70',watermelon:'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=120&q=70',apple:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=120&q=70',mango:'https://images.unsplash.com/photo-1553279768-865429fa0078?w=120&q=70',grapes:'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=120&q=70',cabbage:'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=120&q=70',longan:'https://images.unsplash.com/photo-1621584139951-f5eb931f2b5e?w=120&q=70',beef:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=120&q=70',duck:'https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=120&q=70'};
+const PRODS=[
+  {id:1,name:'หมูสามชั้น',cat:'🥩 เนื้อสัตว์',price:180,emoji:'🥩',img:IMG.pork,code:'01'},
+  {id:2,name:'อกไก่สด',cat:'🥩 เนื้อสัตว์',price:95,emoji:'🍗',img:IMG.chicken,code:'02'},
+  {id:3,name:'เนื้อวัว',cat:'🥩 เนื้อสัตว์',price:380,emoji:'🥩',img:IMG.beef,code:'03'},
+  {id:4,name:'เป็ดย่าง',cat:'🥩 เนื้อสัตว์',price:240,emoji:'🦆',img:IMG.duck,code:'04'},
+  {id:5,name:'ปลาทับทิม',cat:'🐟 อาหารทะเล',price:120,emoji:'🐟',img:IMG.fish,code:'05'},
+  {id:6,name:'กุ้งแวนนาไม',cat:'🐟 อาหารทะเล',price:250,emoji:'🦐',img:IMG.shrimp,code:'06'},
+  {id:7,name:'ผักโขม',cat:'🥦 ผัก',price:40,emoji:'🥬',img:IMG.spinach,code:'11'},
+  {id:8,name:'มะเขือเทศ',cat:'🥦 ผัก',price:50,emoji:'🍅',img:IMG.tomato,code:'12'},
+  {id:9,name:'กะหล่ำปลี',cat:'🥦 ผัก',price:35,emoji:'🥬',img:IMG.cabbage,code:'13'},
+  {id:10,name:'แตงโม',cat:'🍎 ผลไม้',price:25,emoji:'🍉',img:IMG.watermelon,code:'21'},
+  {id:11,name:'แอปเปิ้ลฟูจิ',cat:'🍎 ผลไม้',price:80,emoji:'🍎',img:IMG.apple,code:'22'},
+  {id:12,name:'มะม่วงน้ำดอกไม้',cat:'🍎 ผลไม้',price:90,emoji:'🥭',img:IMG.mango,code:'23'},
+  {id:13,name:'องุ่นแดง',cat:'🍎 ผลไม้',price:150,emoji:'🍇',img:IMG.grapes,code:'24'},
+  {id:14,name:'ลำไย',cat:'🍎 ผลไม้',price:70,emoji:'🌰',img:IMG.longan,code:'25'},
+];
+const CATS=['ทั้งหมด',...new Set(PRODS.map(p=>p.cat))];
+
+/* ════ STATE ══════════════════════════════════ */
+let selProd=null,curW=0,isStable=false;
+let serialPort=null,serialReader=null,serialWriter=null,wsConn=null;
+let connMode='serial',simRunning=false,simRaf=null;
+let printQty=1,labelCtr=0,queue=[];
+let activeCat='ทั้งหมด';
+
+/* ════ CLOCK ══════════════════════════════════ */
+setInterval(()=>{const e=document.getElementById('clock');if(e)e.textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+
+/* ════ INIT ═══════════════════════════════════ */
+function init(){renderCats();renderProds();updatePrintBtn();updateExpiry();}
+
+/* ════ CATEGORIES ════════════════════════════ */
+function renderCats(){
+  document.getElementById('catRow').innerHTML=CATS.map(c=>`<div class="cpill${c===activeCat?' on':''}" onclick="setCat('${c}')">${c}</div>`).join('');
+}
+function setCat(c){activeCat=c;renderCats();renderProds();}
+
+/* ════ PRODUCTS ══════════════════════════════ */
+function renderProds(){
+  const q=document.getElementById('ps').value.toLowerCase();
+  const list=PRODS.filter(p=>{
+    const cOk=activeCat==='ทั้งหมด'||p.cat===activeCat;
+    const sOk=!q||p.name.toLowerCase().includes(q);
+    return cOk&&sOk;
+  });
+  document.getElementById('plist').innerHTML=list.map(p=>`
+    <div class="prow${selProd?.id===p.id?' sel':''}" onclick="selProduct(${p.id})">
+      <div class="prow-img">${p.img?`<img src="${p.img}" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span style="display:none">${p.emoji}</span>`:p.emoji}</div>
+      <div class="prow-info"><div class="prow-name">${p.name}</div><div class="prow-sub">${p.cat} · รหัส ${p.code}</div></div>
+      <div><div class="prow-price">฿${p.price}/kg</div><div class="prow-check">✓</div></div>
+    </div>`).join('')||'<div style="text-align:center;color:var(--g600,#475569);padding:16px;font-size:12px">ไม่พบสินค้า</div>';
+}
+
+function selProduct(id){
+  selProd=PRODS.find(p=>p.id===id);
+  renderProds();updateSelBar();updateBcStrip();updatePrintBtn();
+}
+
+/* ════ SELECTED BAR ══════════════════════════ */
+function updateSelBar(){
+  const el=document.getElementById('selBar');
+  if(!selProd){el.innerHTML='<div class="sel-bar-empty">← กรุณาเลือกสินค้า</div>';return;}
+  const total=curW>0.001?(curW*selProd.price).toFixed(2):'—';
+  el.innerHTML=`
+    <div class="sel-bar-img">${selProd.img?`<img src="${selProd.img}" onerror="this.style.display='none';this.parentElement.innerHTML='${selProd.emoji}'">`:selProd.emoji}</div>
+    <div class="sel-bar-info"><div class="sel-bar-name">${selProd.name}</div><div class="sel-bar-sub">฿${selProd.price}/กก.${curW>0.001?' · '+curW.toFixed(3)+' kg':' · รอชั่ง...'}</div></div>
+    <div class="sel-bar-total"><div class="sel-bar-total-lbl">ราคารวม</div><div class="sel-bar-total-amt">${total!=='—'?'฿'+total:'—'}</div></div>`;
+}
+
+/* ════ WEIGHT UPDATE ═════════════════════════ */
+function setWeight(w,stable,raw){
+  curW=w;isStable=stable;
+  const el=document.getElementById('wNum'),pill=document.getElementById('wPill'),st=document.getElementById('scStLbl');
+  if(raw&&/OL|OVER/i.test(raw)){
+    el.textContent='OVERLOAD';el.className='weight-num wn-ol';
+    pill.textContent='⚠ OVERLOAD';pill.className='weight-pill ol';
+    st.textContent='⚠ OVERLOAD';st.style.color='#f87171';return;
+  }
+  const disp=Math.abs(w)<0.0005?'0.000':(w>=0?'+':'')+w.toFixed(3);
+  el.textContent=disp;
+  el.className='weight-num '+(Math.abs(w)<0.0005?'wn-z':stable?'wn-st':'wn-un');
+  const stTxt=Math.abs(w)<0.0005?'— รอวางสินค้า':stable?'● Stable — นิ่งแล้ว':'◌ Unstable — ยังไม่นิ่ง';
+  pill.textContent=stTxt;pill.className='weight-pill '+(stable?'st':Math.abs(w)<0.0005?'':'un');
+  st.textContent=stable?'● STABLE':Math.abs(w)<0.0005?'● READY':'◌ UNSTABLE';
+  st.style.color=stable?'#4ade80':Math.abs(w)<0.0005?'var(--g700)':'#fbbf24';
+  updateSelBar();updateBcStrip();updatePrintBtn();
+}
+
+function parseWeight(s){
+  if(!s)return null;
+  const t=s.trim();
+  if(/OL|OVER/i.test(t))return{overload:true,stable:false,weight:0};
+  const stable=!/^US/.test(t);
+  const m=t.match(/([+-]?\s*\d+\.?\d*)/);if(!m)return null;
+  const w=parseFloat(m[1].replace(/\s/g,''));
+  return{weight:/\bg\b/i.test(t)&&!/kg/i.test(t)?w/1000:w,stable,overload:false};
+}
+
+/* ════ EAN-13 ════════════════════════════════ */
+function genEAN13(code,price,weight){
+  const wg=Math.round(weight*1000),pr=Math.round(price*100);
+  const base='2'+String(code).padStart(2,'0').slice(-2)+String(pr).padStart(5,'0').slice(-5)+String(wg).padStart(5,'0').slice(-5);
+  let o=0,e=0;for(let i=0;i<base.length;i++){if((i+1)%2===0)e+=parseInt(base[i]);else o+=parseInt(base[i]);}
+  return base+(10-((o+e*3)%10))%10;
+}
+
+/* ════ BC STRIP ══════════════════════════════ */
+function updateBcStrip(){
+  const el=document.getElementById('bcStrip');
+  if(!selProd||curW<=0.001){el.textContent='รอเลือกสินค้าและชั่งน้ำหนัก...';return;}
+  const bc=genEAN13(selProd.code,selProd.price,curW);
+  el.textContent=`${bc}  →  ${selProd.name}  ${curW.toFixed(3)}kg  ฿${(curW*selProd.price).toFixed(2)}`;
+}
+
+/* ════ PRINT QTY ═════════════════════════════ */
+function chgQty(d){printQty=Math.max(1,Math.min(20,printQty+d));document.getElementById('printQty').textContent=printQty;}
+
+function updateExpiry(){
+  const exp=new Date();exp.setDate(exp.getDate()+SHELF);
+  document.getElementById('expTxt').textContent='หมดอายุ: '+exp.toLocaleDateString('th-TH');
+  setTimeout(updateExpiry,60000);
+}
+
+/* ════ PRINT BTN ═════════════════════════════ */
+function updatePrintBtn(){
+  const ready=selProd&&curW>0.001&&isStable;
+  const btn=document.getElementById('printBtn');
+  btn.className='print-btn '+(ready?'ready':'off');
+}
+
+/* ════ DO PRINT ══════════════════════════════ */
+function doPrint(){
+  if(!selProd||curW<=0.001||!isStable)return;
+  const p=selProd,w=curW;
+  const bc=genEAN13(p.code,p.price,w);
+  const total=(w*p.price).toFixed(2);
+  const now=new Date(),exp=new Date(now);exp.setDate(exp.getDate()+SHELF);
+  const label={id:++labelCtr,prod:p,weight:w,bc,total,now,exp,qty:printQty};
+
+  // Add to queue
+  queue.unshift(label);renderQueue();updatePrintBtn();
+
+  // Show print sheet
+  const ps=document.getElementById('printSheet');
+  document.getElementById('psTitle').textContent=`${p.name} ${w.toFixed(3)}kg = ฿${total}`;
+  document.getElementById('psSub').textContent=`${printQty} สติ๊กเกอร์ · ${bc}`;
+  ps.classList.add('open');
+
+  // Open print window
+  for(let i=0;i<printQty;i++) setTimeout(()=>openPrintWin(label),i*200);
+
+  setTimeout(()=>ps.classList.remove('open'),2200);
+}
+
+function openPrintWin(l){
+  const w=window.open('','_blank','width=340,height=520');
+  if(!w)return;
+  w.document.write(`<!DOCTYPE html><html><head><title>สติ๊กเกอร์</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:white;display:flex;align-items:flex-start;justify-content:center;padding:10px}
+    .label{width:60mm;font-family:'IBM Plex Mono',monospace;font-size:9px;line-height:1.7;padding:7px 8px;border:1px dashed #ccc}
+    .shop{text-align:center;font-size:13px;font-weight:900;letter-spacing:3px;margin-bottom:3px}
+    .prod{text-align:center;font-size:11px;font-weight:700;margin-bottom:2px;line-height:1.3}
+    .ln{border-top:1px dashed #ccc;margin:4px 0}
+    .row{display:flex;justify-content:space-between;font-size:9px}
+    .total{display:flex;justify-content:space-between;font-size:15px;font-weight:900;margin:4px 0}
+    .bars{display:flex;align-items:flex-end;justify-content:center;height:42px;margin:5px 0;gap:0}
+    .b{background:#000;display:inline-block}
+    .bcn{text-align:center;font-size:9px;letter-spacing:2px;margin-bottom:2px}
+    .ft{text-align:center;font-size:8px;color:#888;margin-top:3px}
+    .scan-hint{text-align:center;font-size:8px;color:#555;background:#f5f5f5;padding:3px;border-radius:3px;margin-top:3px}
+    @media print{body{padding:0}.label{border:none}}
+  </style>
+  </head>
+  <body onload="setTimeout(()=>{window.print();window.close();},500)">
+  <div class="label">
+    <div class="shop">${SHOP_NAME}</div>
+    <div class="prod">${l.prod.name}</div>
+    <div class="ln"></div>
+    <div class="row"><span>น้ำหนัก / Weight</span><span>${l.weight.toFixed(3)} kg</span></div>
+    <div class="row"><span>ราคา/กก. / Unit Price</span><span>฿${l.prod.price.toFixed(2)}</span></div>
+    <div class="ln"></div>
+    <div class="total"><span>รวม / Total</span><span>฿${l.total}</span></div>
+    <div class="ln"></div>
+    <div class="bars">${barsHTML(l.bc)}</div>
+    <div class="bcn">${l.bc}</div>
+    <div class="row"><span>แพ็กวันที่</span><span>${l.now.toLocaleDateString('th-TH')}</span></div>
+    <div class="row"><span>หมดอายุ</span><span>${l.exp.toLocaleDateString('th-TH')}</span></div>
+    <div class="scan-hint">📱 สแกนที่แคชเชียร์ / Scan at Checkout</div>
+  </div>
+  </body></html>`);
+}
+
+function barsHTML(bc){
+  let h='';
+  for(let i=0;i<bc.length;i++){const n=parseInt(bc[i])||1;h+=`<div class="b" style="width:${n%2===0?2:3}px;height:${32+(n%3)*6}px"></div><div style="width:1px"></div>`;}
+  return h;
+}
+
+/* ════ QUEUE ═════════════════════════════════ */
+function renderQueue(){
+  const el=document.getElementById('qList');
+  document.getElementById('qCnt').textContent=queue.length;
+  if(!queue.length){
+    el.innerHTML='<div class="queue-empty"><div class="queue-empty-ico">🏷</div><div style="font-size:13px;font-weight:700">ยังไม่มีสติ๊กเกอร์</div></div>';
+    return;
+  }
+  el.innerHTML=queue.map(l=>`
+    <div class="qi" id="qi_${l.id}">
+      <div class="qi-hd">
+        <span class="qi-num">#${l.id}</span>
+        <span class="qi-name">${l.prod.name}</span>
+        <span class="qi-total">฿${l.total}</span>
+        <div class="qi-actions">
+          <button class="qi-btn qi-btn-p" onclick="openPrintWin(queue.find(x=>x.id===${l.id}))">🖨</button>
+          <button class="qi-btn qi-btn-d" onclick="removeQ(${l.id})">✕</button>
+        </div>
+      </div>
+      <div class="mini-label">
+        <div class="ml-shop">${SHOP_NAME}</div>
+        <div class="ml-prod">${l.prod.name}</div>
+        <div class="ml-ln"></div>
+        <div class="ml-row"><span>น้ำหนัก</span><span>${l.weight.toFixed(3)} kg</span></div>
+        <div class="ml-row"><span>฿/กก.</span><span>฿${l.prod.price}</span></div>
+        <div class="ml-ln"></div>
+        <div class="ml-row big"><span>฿</span><span>${l.total}</span></div>
+        <div class="ml-bars">${barsHTML(l.bc)}</div>
+        <div class="ml-bc">${l.bc}</div>
+        <div class="ml-row"><span>${l.now.toLocaleDateString('th-TH')}</span><span>หมด ${l.exp.toLocaleDateString('th-TH')}</span></div>
+        <div class="ml-ft">📱 สแกนที่แคชเชียร์</div>
+      </div>
+    </div>`).join('');
+}
+function removeQ(id){queue=queue.filter(l=>l.id!==id);renderQueue();}
+function clearQueue(){queue=[];renderQueue();}
+function printAll(){queue.forEach(l=>openPrintWin(l));}
+
+/* ════ SERIAL ════════════════════════════════ */
+async function doConnect(){if(connMode==='serial')await connectSerial();else connectWifi();}
+
+async function connectSerial(){
+  if(!('serial' in navigator)){alert('กรุณาใช้ Google Chrome');return;}
+  try{
+    const baud=parseInt(document.getElementById('baud').value);
+    serialPort=await navigator.serial.requestPort();
+    await serialPort.open({baudRate:baud,dataBits:parseInt(document.getElementById('dbit').value),stopBits:parseInt(document.getElementById('sbit').value),parity:document.getElementById('par').value});
+    setLive('Serial · '+baud+' baud');closeModal('connModal');
+    if(serialPort.writable)serialWriter=serialPort.writable.getWriter();
+    readSerial();
+  }catch(e){if(e.name!=='NotFoundError')alert('เชื่อมต่อไม่ได้: '+e.message);}
+}
+
+async function readSerial(){
+  const reader=serialPort.readable.getReader();serialReader=reader;
+  const dec=new TextDecoder();let buf='';
+  try{while(true){const{value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split(/\r?\n/);buf=lines.pop();for(const ln of lines){if(!ln.trim())continue;const p=parseWeight(ln);if(p)setWeight(p.weight,p.stable,ln);}}}
+  catch(e){if(!e.message?.includes('cancel'))console.error(e);}
+  finally{reader.releaseLock();}
+}
+
+function connectWifi(){
+  const ip=document.getElementById('wsIp').value.trim(),port=document.getElementById('wsPort').value.trim();
+  wsConn=new WebSocket(`ws://${ip}:${port}`);
+  wsConn.onopen=()=>{setLive('WiFi · '+ip);closeModal('connModal');};
+  wsConn.onmessage=ev=>{const p=parseWeight(ev.data.toString());if(p)setWeight(p.weight,p.stable,ev.data);};
+  wsConn.onerror=()=>alert('WiFi Bridge เชื่อมต่อไม่ได้');
+  wsConn.onclose=()=>setOff();
+}
+
+async function disconnect(){
+  stopSim();
+  try{if(serialReader){await serialReader.cancel();serialReader=null;}if(serialWriter){serialWriter.releaseLock();serialWriter=null;}if(serialPort){await serialPort.close();serialPort=null;}if(wsConn){wsConn.close();wsConn=null;}}catch(e){}
+  setOff();
+}
+
+async function sendTare(){
+  const cmd=new TextEncoder().encode('T\r\n');
+  if(serialWriter)await serialWriter.write(cmd);
+  else if(wsConn?.readyState===1)wsConn.send('T\r\n');
+}
+
+function setLive(lbl){
+  document.getElementById('connDot').className='conn-dot on';
+  document.getElementById('connTxt').textContent=lbl;
+  document.getElementById('connBtn').className='conn-btn live';
+  document.getElementById('mcConn').textContent='✕ ยกเลิก';
+  document.getElementById('mcConn').className='mc-btn mc-conn live';
+  document.getElementById('mcConn').onclick=disconnect;
+  document.getElementById('mdDisconn').style.display='flex';
+}
+function setOff(){
+  document.getElementById('connDot').className='conn-dot';
+  document.getElementById('connTxt').textContent='เชื่อมต่อเครื่องชั่ง';
+  document.getElementById('connBtn').className='conn-btn';
+  document.getElementById('mcConn').textContent='🔌 เชื่อมต่อ';
+  document.getElementById('mcConn').className='mc-btn mc-conn';
+  document.getElementById('mcConn').onclick=()=>openModal('connModal');
+  document.getElementById('mdDisconn').style.display='none';
+  setWeight(0,false,null);
+}
+
+/* ════ SIMULATE ══════════════════════════════ */
+function toggleSim(){if(simRunning)stopSim();else startSim();}
+function startSim(){
+  simRunning=true;
+  document.getElementById('simTxt').textContent='⏹ หยุด';
+  setLive('Simulated Scale');runSim();
+}
+function stopSim(){
+  simRunning=false;cancelAnimationFrame(simRaf);
+  document.getElementById('simTxt').textContent='🎮 Simulate';
+  setOff();
+}
+function runSim(){
+  const target=parseFloat((0.1+Math.random()*8).toFixed(3));
+  let cur=0,f=0;
+  const step=()=>{
+    if(!simRunning)return;f++;
+    cur=parseFloat(Math.min(cur+target/22,target).toFixed(3));
+    setWeight(cur,f>32,null);
+    if(f<45)simRaf=requestAnimationFrame(step);
+    else setTimeout(()=>{if(simRunning){setWeight(0,false,null);setTimeout(()=>{if(simRunning)runSim();},800);}},2500);
+  };
+  simRaf=requestAnimationFrame(step);
+}
+
+/* ════ MODAL ═════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function switchConnTab(t){
+  connMode=t;
+  document.getElementById('ct-serial').style.display=t==='serial'?'block':'none';
+  document.getElementById('ct-wifi').style.display=t==='wifi'?'block':'none';
+  document.getElementById('tt-s').classList.toggle('on',t==='serial');
+  document.getElementById('tt-w').classList.toggle('on',t==='wifi');
+}
+
+init();
+</script>
+</body>
+</html>

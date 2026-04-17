@@ -1,0 +1,43 @@
+# POSMART .gitignore
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node (ถ้าพัฒนาต่อด้วย Backend)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.local
+.env.production
+
+# Build output
+dist/
+build/
+.cache/
+
+# Logs
+*.log
+logs/
+
+# Database (local dev)
+*.sqlite
+*.sqlite3
+*.db
+
+# Uploaded files (ถ้าเพิ่ม file upload backend)
+uploads/
+
+# Temporary
+tmp/
+temp/

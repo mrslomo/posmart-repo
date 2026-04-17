@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSMART — ระบบ POS สำหรับร้านค้า</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--bg2:#161b27;--bg3:#1e2438;
+  --white:#fff;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;--g400:#94a3b8;--g500:#64748b;--g700:#334155;
+  --blue:#2563eb;--teal:#14b8a6;--green:#16a34a;--amber:#f59e0b;--purple:#8b5cf6;--orange:#f97316;
+  --font:'Noto Sans Thai',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--white);-webkit-font-smoothing:antialiased;font-size:15px}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(37,99,235,.18) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(20,184,166,.1) 0%,transparent 60%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.25);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:700;color:#93c5fd;margin-bottom:24px}
+.hero-badge-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{font-size:clamp(42px,7vw,80px);font-weight:900;line-height:1.05;letter-spacing:-2px;margin-bottom:20px}
+.hero-title span{background:linear-gradient(135deg,#60a5fa,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(16px,2.5vw,20px);color:var(--g400);max-width:600px;line-height:1.7;margin-bottom:40px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hbtn{display:flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font-family:var(--font);font-size:15px;font-weight:800;cursor:pointer;text-decoration:none;transition:all .15s;border:none}
+.hbtn-primary{background:var(--blue);color:white;box-shadow:0 4px 20px rgba(37,99,235,.4)}
+.hbtn-primary:hover{background:#1d4ed8;transform:translateY(-2px)}
+.hbtn-secondary{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--g300)}
+.hbtn-secondary:hover{background:rgba(255,255,255,.12);color:white}
+
+/* SECTION */
+section{padding:80px 20px}
+.container{max-width:1100px;margin:0 auto}
+.section-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px}
+.section-title{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1.15;margin-bottom:16px;letter-spacing:-.5px}
+.section-sub{font-size:16px;color:var(--g400);max-width:600px;line-height:1.7;margin-bottom:48px}
+
+/* APP CARDS */
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.app-card{background:var(--bg2);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:28px;cursor:pointer;transition:all .18s;text-decoration:none;display:block;position:relative;overflow:hidden}
+.app-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .18s;pointer-events:none}
+.app-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.4);border-color:rgba(255,255,255,.15)}
+.app-card:hover::before{opacity:1}
+.app-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.app-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.app-arrow{font-size:20px;color:var(--g500);transition:transform .18s}
+.app-card:hover .app-arrow{transform:translate(3px,-3px);color:var(--white)}
+.app-name{font-size:19px;font-weight:800;margin-bottom:8px}
+.app-desc{font-size:13px;color:var(--g400);line-height:1.65;margin-bottom:18px}
+.app-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--g300)}
+
+/* BLUE CARD */
+.card-blue .app-icon{background:rgba(37,99,235,.2)}
+.card-blue{border-top:3px solid var(--blue)}
+.card-blue:hover{box-shadow:0 16px 48px rgba(37,99,235,.2)}
+/* TEAL CARD */
+.card-teal .app-icon{background:rgba(20,184,166,.2)}
+.card-teal{border-top:3px solid var(--teal)}
+.card-teal:hover{box-shadow:0 16px 48px rgba(20,184,166,.15)}
+/* GREEN CARD */
+.card-green .app-icon{background:rgba(22,163,74,.2)}
+.card-green{border-top:3px solid var(--green)}
+.card-green:hover{box-shadow:0 16px 48px rgba(22,163,74,.15)}
+/* AMBER CARD */
+.card-amber .app-icon{background:rgba(245,158,11,.2)}
+.card-amber{border-top:3px solid var(--amber)}
+.card-amber:hover{box-shadow:0 16px 48px rgba(245,158,11,.15)}
+/* PURPLE CARD */
+.card-purple .app-icon{background:rgba(139,92,246,.2)}
+.card-purple{border-top:3px solid var(--purple)}
+.card-purple:hover{box-shadow:0 16px 48px rgba(139,92,246,.15)}
+
+/* FLOW SECTION */
+.flow{background:var(--bg2);border-radius:24px;padding:40px;margin-top:48px;border:1px solid rgba(255,255,255,.06)}
+.flow-title{font-size:20px;font-weight:800;margin-bottom:28px;text-align:center;color:var(--g300)}
+.flow-steps{display:flex;align-items:flex-start;gap:0;flex-wrap:wrap;justify-content:center}
+.flow-step{flex:1;min-width:160px;max-width:200px;text-align:center;padding:0 12px;position:relative}
+.flow-step::after{content:'→';position:absolute;right:-12px;top:20px;font-size:18px;color:var(--g700);font-weight:700}
+.flow-step:last-child::after{display:none}
+.flow-ico{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px;border:2px solid rgba(255,255,255,.1)}
+.flow-lbl{font-size:13px;font-weight:700;margin-bottom:4px}
+.flow-sub{font-size:11px;color:var(--g500);line-height:1.5}
+
+/* TECH TABLE */
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tech-item{background:var(--bg2);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:13px}
+.tech-ico{font-size:28px;flex-shrink:0}
+.tech-name{font-size:14px;font-weight:700;margin-bottom:3px}
+.tech-desc{font-size:12px;color:var(--g500)}
+
+/* SCALE COMPAT */
+.compat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.compat-item{background:var(--bg2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.compat-check{font-size:16px;flex-shrink:0}
+.compat-info{flex:1}
+.compat-name{font-size:13px;font-weight:700}
+.compat-sub{font-size:11px;color:var(--g500);margin-top:2px}
+.compat-price{font-size:11px;font-weight:700;color:#4ade80;white-space:nowrap}
+
+/* FOLDER TREE */
+.folder-tree{background:var(--bg2);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;font-family:var(--mono);font-size:13px;line-height:2}
+.ft-dir{color:#60a5fa;font-weight:600}
+.ft-file{color:#a5f3fc}
+.ft-comment{color:var(--g500)}
+.ft-indent{margin-left:20px}
+.ft-indent2{margin-left:40px}
+
+/* QUICK START */
+.qs-steps{display:flex;flex-direction:column;gap:12px}
+.qs-step{display:flex;align-items:flex-start;gap:14px;background:var(--bg2);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:16px 18px}
+.qs-num{width:28px;height:28px;border-radius:50%;background:var(--blue);color:white;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.qs-body{flex:1}
+.qs-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.qs-desc{font-size:13px;color:var(--g400);line-height:1.6}
+.qs-code{font-family:var(--mono);font-size:12px;background:var(--bg);color:#a5f3fc;border-radius:7px;padding:8px 12px;margin-top:8px;display:block;line-height:1.7}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid rgba(255,255,255,.06);padding:40px 20px;text-align:center;color:var(--g500);font-size:13px}
+.footer-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.footer-logo-ico{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;font-weight:900}
+.footer-logo-txt{font-size:18px;font-weight:900;color:var(--white)}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  section{padding:60px 16px}
+  .hero{padding:60px 16px 40px}
+  .flow-steps{flex-direction:column;align-items:center}
+  .flow-step::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><div class="hero-badge-dot"></div>Open Source · Pure HTML/CSS/JS · ไม่ต้องติดตั้ง</div>
+  <h1 class="hero-title">POSMART<br><span>ระบบ POS ครบวงจร</span></h1>
+  <p class="hero-sub">ระบบขายหน้าร้าน + ชั่งน้ำหนัก + จัดการสต็อก + หลังบ้าน<br>สำหรับร้านค้า ซูเปอร์มาร์เก็ต แบบเดียวกับ Makro / BigC</p>
+  <div class="hero-btns">
+    <a class="hbtn hbtn-primary" href="apps/pos-cashier.html">🛒 เปิดหน้าขาย (POS)</a>
+    <a class="hbtn hbtn-secondary" href="apps/weigh-station.html">⚖ สถานีชั่ง</a>
+    <a class="hbtn hbtn-secondary" href="apps/admin-dashboard.html">🔧 หลังบ้าน</a>
+  </div>
+</section>
+
+<!-- APPS -->
+<section id="apps" style="padding-top:20px">
+  <div class="container">
+    <div class="section-badge" style="background:rgba(37,99,235,.15);color:#93c5fd;border:1px solid rgba(37,99,235,.25)">5 แอปพลิเคชัน</div>
+    <h2 class="section-title">ครบทุกจุด ทุกสถานี</h2>
+    <p class="section-sub">แต่ละไฟล์ทำงานได้อิสระ เปิดบน Chrome ได้เลย ไม่ต้องติดตั้ง Server</p>
+
+    <div class="apps-grid">
+
+      <a class="app-card card-blue" href="apps/pos-cashier.html">
+        <div class="app-card-top">
+          <div class="app-icon">🛒</div>
+          <span class="app-arrow">↗</span>
+        </div>
+        <div class="app-name">POS Cashier</div>
+        <div class="app-desc">หน้าขายสำหรับแคชเชียร์ ระบบ Login + กะทำงาน + คิดเงิน + เงินทอน + Animation เก๊ะเปิด รองรับ iPad ทุกขนาด</div>
+        <div class="app-tags">
+          <span class="tag">Login / PIN</span>
+          <span class="tag">กะทำงาน</span>
+          <span class="tag">เงินสด/QR/บัตร</span>
+          <span class="tag">เก๊ะไฟฟ้า</span>
+          <span class="tag">Responsive</span>
+        </div>
+      </a>
+
+      <a class="app-card card-teal" href="apps/weigh-station.html">
+        <div class="app-card-top">
+          <div class="app-icon">⚖</div>
+          <span class="app-arrow">↗</span>
+        </div>
+        <div class="app-name">Weigh Station</div>
+        <div class="app-desc">สถานีชั่งน้ำหนักแบบ Makro เลือกสินค้า → ชั่ง → พิมพ์สติ๊กเกอร์ EAN-13 น้ำหนัก แคชเชียร์สแกนได้ทันที</div>
+        <div class="app-tags">
+          <span class="tag">Web Serial API</span>
+          <span class="tag">WiFi Bridge</span>
+          <span class="tag">EAN-13 Weight</span>
+          <span class="tag">Print Label</span>
+        </div>
+      </a>
+
+      <a class="app-card card-green" href="apps/admin-dashboard.html">
+        <div class="app-card-top">
+          <div class="app-icon">🔧</div>
+          <span class="app-arrow">↗</span>
+        </div>
+        <div class="app-name">Admin Dashboard</div>
+        <div class="app-desc">หลังบ้านสำหรับเจ้าของร้าน จัดการสต็อก สาขา โอนสต็อก รายงานยอดขาย บาร์โค้ด Export CSV</div>
+        <div class="app-tags">
+          <span class="tag">Multi-branch</span>
+          <span class="tag">สต็อก</span>
+          <span class="tag">รายงาน</span>
+          <span class="tag">Export CSV</span>
+        </div>
+      </a>
+
+      <a class="app-card card-amber" href="apps/stock-manager.html">
+        <div class="app-card-top">
+          <div class="app-icon">📦</div>
+          <span class="app-arrow">↗</span>
+        </div>
+        <div class="app-name">Stock Manager</div>
+        <div class="app-desc">จัดการสินค้าและสต็อกแยกสาขา อัปโหลดรูปสินค้า แจ้งเตือนสต็อกต่ำ โอนสินค้าระหว่างสาขา</div>
+        <div class="app-tags">
+          <span class="tag">รูปสินค้า</span>
+          <span class="tag">แยกสาขา</span>
+          <span class="tag">แจ้งเตือน</span>
+          <span class="tag">โอนสต็อก</span>
+        </div>
+      </a>
+
+      <a class="app-card card-purple" href="apps/scale-connector.html">
+        <div class="app-card-top">
+          <div class="app-icon">🔌</div>
+          <span class="app-arrow">↗</span>
+        </div>
+        <div class="app-name">Scale Connector</div>
+        <div class="app-desc">เครื่องมือทดสอบและตั้งค่าเชื่อมต่อเครื่องชั่ง รองรับ Web Serial (PC) และ WiFi Bridge (iPad) พร้อม Simulate mode</div>
+        <div class="app-tags">
+          <span class="tag">Web Serial</span>
+          <span class="tag">WebSocket</span>
+          <span class="tag">RS-232</span>
+          <span class="tag">Simulate</span>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- FLOW -->
+    <div class="flow">
+      <div class="flow-title">🔄 การทำงานร่วมกัน — เหมือนระบบห้างสรรพสินค้า</div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-ico" style="background:rgba(20,184,166,.15);border-color:rgba(20,184,166,.3)">⚖</div>
+          <div class="flow-lbl">สถานีชั่ง</div>
+          <div class="flow-sub">เลือกสินค้า<br>ชั่งน้ำหนัก<br>พิมพ์สติ๊กเกอร์</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-ico" style="background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.3)">🏷</div>
+          <div class="flow-lbl">สติ๊กเกอร์ EAN-13</div>
+          <div class="flow-sub">ราคา+น้ำหนัก<br>เข้ารหัสในบาร์โค้ด<br>ติดบนสินค้า</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-ico" style="background:rgba(37,99,235,.15);border-color:rgba(37,99,235,.3)">🛒</div>
+          <div class="flow-lbl">แคชเชียร์ POS</div>
+          <div class="flow-sub">สแกนบาร์โค้ด<br>คำนวณอัตโนมัติ<br>คิดเงิน+ทอน</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-ico" style="background:rgba(22,163,74,.15);border-color:rgba(22,163,74,.3)">🗃</div>
+          <div class="flow-lbl">เก๊ะเปิด</div>
+          <div class="flow-sub">RS-232 signal<br>เก๊ะดีดอัตโนมัติ<br>ทอนเงินลูกค้า</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-ico" style="background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.3)">📊</div>
+          <div class="flow-lbl">หลังบ้าน</div>
+          <div class="flow-sub">ดูรายงาน<br>จัดการสต็อก<br>Export ข้อมูล</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCALE COMPAT -->
+<section style="background:var(--bg2);padding:60px 20px">
+  <div class="container">
+    <div class="section-badge" style="background:rgba(20,184,166,.12);color:#5eead4;border:1px solid rgba(20,184,166,.25)">เครื่องชั่ง</div>
+    <h2 class="section-title">เชื่อมต่อเครื่องชั่งได้ทุกยี่ห้อ</h2>
+    <p class="section-sub">เครื่องชั่งที่มีพอร์ต RS-232 เชื่อมได้หมด — ส่งข้อมูล ASCII มาตรฐาน 9600-8-N-1</p>
+    <div class="compat-grid">
+      <div class="compat-item"><span class="compat-check">✅</span><div class="compat-info"><div class="compat-name">PC + Chrome (Windows/Mac)</div><div class="compat-sub">Web Serial API — เสียบสาย USB-RS232</div></div><span class="compat-price">~฿200</span></div>
+      <div class="compat-item"><span class="compat-check">✅</span><div class="compat-info"><div class="compat-name">iPad / iPhone (Safari)</div><div class="compat-sub">WiFi Bridge RS232→WebSocket</div></div><span class="compat-price">~฿800</span></div>
+      <div class="compat-item"><span class="compat-check">✅</span><div class="compat-info"><div class="compat-name">Android Tablet</div><div class="compat-sub">USB OTG + Chrome Serial</div></div><span class="compat-price">~฿150</span></div>
+      <div class="compat-item"><span class="compat-check">✅</span><div class="compat-info"><div class="compat-name">TCS600 / TCS-JE Series</div><div class="compat-sub">ตัวอย่างในโปรเจกต์นี้</div></div><span class="compat-price">RS-232</span></div>
+      <div class="compat-item"><span class="compat-check">✅</span><div class="compat-info"><div class="compat-name">Sartorius / OHAUS / A&D</div><div class="compat-sub">รองรับ ASCII format มาตรฐาน</div></div><span class="compat-price">RS-232</span></div>
+      <div class="compat-item"><span class="compat-check">✅</span><div class="compat-info"><div class="compat-name">ยี่ห้ออื่นๆ ที่มี RS-232</div><div class="compat-sub">ตั้ง Baud Rate ให้ตรงในหน้าตั้งค่า</div></div><span class="compat-price">9600 baud</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section>
+  <div class="container">
+    <div class="section-badge" style="background:rgba(139,92,246,.12);color:#c4b5fd;border:1px solid rgba(139,92,246,.25)">Technology</div>
+    <h2 class="section-title">Pure Web — ไม่ต้องติดตั้งอะไร</h2>
+    <p class="section-sub">ใช้เทคโนโลยีมาตรฐานของเว็บ ทำงานได้ใน Chrome โดยตรง</p>
+    <div class="tech-grid">
+      <div class="tech-item"><span class="tech-ico">🌐</span><div><div class="tech-name">HTML5 + CSS3 + JavaScript</div><div class="tech-desc">ไม่ใช้ Framework ไม่ต้อง Build</div></div></div>
+      <div class="tech-item"><span class="tech-ico">🔌</span><div><div class="tech-name">Web Serial API</div><div class="tech-desc">เชื่อมต่อเครื่องชั่งผ่าน USB ตรงจาก Chrome</div></div></div>
+      <div class="tech-item"><span class="tech-ico">📡</span><div><div class="tech-name">WebSocket</div><div class="tech-desc">รับข้อมูลจากเครื่องชั่งผ่าน WiFi Bridge</div></div></div>
+      <div class="tech-item"><span class="tech-ico">🖨</span><div><div class="tech-name">Window.print() API</div><div class="tech-desc">พิมพ์สติ๊กเกอร์/ใบเสร็จโดยตรง</div></div></div>
+      <div class="tech-item"><span class="tech-ico">💾</span><div><div class="tech-name">localStorage (ขยายได้)</div><div class="tech-desc">บันทึกข้อมูลในเครื่อง พัฒนาต่อด้วย API/DB</div></div></div>
+      <div class="tech-item"><span class="tech-ico">📦</span><div><div class="tech-name">Zero Dependencies</div><div class="tech-desc">ไม่มี npm install ไม่มี node_modules</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STRUCTURE -->
+<section style="background:var(--bg2);padding:60px 20px">
+  <div class="container">
+    <div class="section-badge" style="background:rgba(74,222,128,.1);color:#86efac;border:1px solid rgba(74,222,128,.2)">Repository</div>
+    <h2 class="section-title">โครงสร้างไฟล์</h2>
+    <div class="folder-tree">
+      <div class="ft-dir">📁 posmart/</div>
+      <div class="ft-indent">
+        <div class="ft-file">📄 index.html <span class="ft-comment">← หน้านี้ (Landing Page)</span></div>
+        <div class="ft-file">📄 README.md</div>
+        <div class="ft-file">📄 CHANGELOG.md</div>
+        <div class="ft-dir">📁 apps/</div>
+        <div class="ft-indent2">
+          <div class="ft-file">📄 pos-cashier.html <span class="ft-comment">← หน้าขาย + Login + กะ + เก๊ะ</span></div>
+          <div class="ft-file">📄 weigh-station.html <span class="ft-comment">← สถานีชั่ง + พิมพ์สติ๊กเกอร์</span></div>
+          <div class="ft-file">📄 admin-dashboard.html <span class="ft-comment">← หลังบ้าน Admin</span></div>
+          <div class="ft-file">📄 stock-manager.html <span class="ft-comment">← จัดการสต็อก + สาขา</span></div>
+          <div class="ft-file">📄 scale-connector.html <span class="ft-comment">← ทดสอบเชื่อมเครื่องชั่ง</span></div>
+        </div>
+        <div class="ft-dir">📁 docs/</div>
+        <div class="ft-indent2">
+          <div class="ft-file">📄 setup-guide.md <span class="ft-comment">← คู่มือติดตั้ง</span></div>
+          <div class="ft-file">📄 scale-connection.md <span class="ft-comment">← วิธีเชื่อมเครื่องชั่ง</span></div>
+          <div class="ft-file">📄 barcode-format.md <span class="ft-comment">← EAN-13 น้ำหนัก spec</span></div>
+          <div class="ft-file">📄 api-reference.md <span class="ft-comment">← สำหรับพัฒนาต่อ</span></div>
+        </div>
+        <div class="ft-dir">📁 assets/</div>
+        <div class="ft-indent2">
+          <div class="ft-file">📄 shared-data.js <span class="ft-comment">← ข้อมูลร่วม (ขยายเป็น API)</span></div>
+          <div class="ft-file">📄 shared-styles.css <span class="ft-comment">← CSS ร่วม</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section>
+  <div class="container">
+    <div class="section-badge" style="background:rgba(37,99,235,.12);color:#93c5fd;border:1px solid rgba(37,99,235,.25)">Quick Start</div>
+    <h2 class="section-title">เริ่มใช้งานใน 3 นาที</h2>
+    <div class="qs-steps">
+      <div class="qs-step">
+        <div class="qs-num">1</div>
+        <div class="qs-body">
+          <div class="qs-title">Clone หรือ Download repo</div>
+          <div class="qs-desc">ไม่ต้อง npm install หรือ build ใดๆ ทั้งสิ้น</div>
+          <code class="qs-code">git clone https://github.com/your-username/posmart.git<br>cd posmart</code>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-num">2</div>
+        <div class="qs-body">
+          <div class="qs-title">เปิดด้วย Google Chrome</div>
+          <div class="qs-desc">ดับเบิลคลิกไฟล์ หรือใช้ Live Server extension ใน VS Code ก็ได้</div>
+          <code class="qs-code"># เปิดหน้าหลัก<br>open index.html<br><br># หรือใช้ Live Server<br>npx serve .</code>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-num">3</div>
+        <div class="qs-body">
+          <div class="qs-title">Login และเปิดกะ</div>
+          <div class="qs-desc">เปิด pos-cashier.html → เลือกพนักงาน → กรอก PIN → เปิดกะ → ขายได้เลย</div>
+          <code class="qs-code"># PIN ตัวอย่าง:<br>สมศักดิ์ (ผู้จัดการ) → 1234<br>มาลี (แคชเชียร์)    → 1111<br>อนุชา (แคชเชียร์)  → 2222</code>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-num">4</div>
+        <div class="qs-body">
+          <div class="qs-title">เชื่อมเครื่องชั่ง (ถ้ามี)</div>
+          <div class="qs-desc">เปิด weigh-station.html → กดเชื่อมต่อ → เลือก COM Port → พร้อมใช้งาน หรือกด Simulate เพื่อทดสอบก่อน</div>
+          <code class="qs-code"># PC: เสียบสาย USB-to-RS232 → Chrome Serial<br># iPad: ซื้อ WiFi Bridge → WebSocket ws://IP:8880</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <div class="footer-logo-ico">P</div>
+    <span class="footer-logo-txt">POSMART</span>
+  </div>
+  <p>Open Source POS System for Thai Retail · Built with Pure HTML/CSS/JS</p>
+  <p style="margin-top:8px">MIT License · พัฒนาต่อได้เสรี · ยินดีรับ Pull Request</p>
+</footer>
+
+</body>
+</html>

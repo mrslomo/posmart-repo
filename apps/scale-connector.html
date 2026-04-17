@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>POSMART — เชื่อมต่อเครื่องชั่ง</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #f4f6fb; --white: #fff; --gray-50: #f8fafc; --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0; --gray-300: #cbd5e1; --gray-400: #94a3b8;
+  --gray-500: #64748b; --gray-700: #334155; --gray-900: #0f172a;
+  --blue: #2563eb; --blue2: #1d4ed8; --blue-light: #eff6ff; --blue-bd: #bfdbfe;
+  --green: #16a34a; --green2: #15803d; --green-light: #f0fdf4; --green-bd: #86efac;
+  --red: #dc2626; --red-light: #fef2f2; --red-bd: #fca5a5;
+  --amber: #d97706; --amber-light: #fffbeb; --amber-bd: #fcd34d;
+  --teal: #0d9488; --teal-light: #f0fdfa; --teal-bd: #99f6e4;
+  --purple: #7c3aed; --orange: #ea580c;
+  --font: 'Noto Sans Thai', sans-serif; --mono: 'IBM Plex Mono', monospace;
+  --r: 10px; --r2: 14px; --r3: 18px;
+  --sh: 0 1px 3px rgba(0,0,0,.07); --sh2: 0 4px 16px rgba(0,0,0,.1);
+}
+body { font-family: var(--font); background: var(--bg); color: var(--gray-900); font-size: 14px; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+/* ─── TOPBAR ───────────────────────── */
+.topbar { background: var(--white); border-bottom: 1px solid var(--gray-200); padding: 0 20px; height: 54px; display: flex; align-items: center; gap: 12px; box-shadow: var(--sh); position: sticky; top: 0; z-index: 100; }
+.logo { display: flex; align-items: center; gap: 9px; }
+.logo-ico { width: 32px; height: 32px; background: var(--blue); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: white; font-size: 15px; font-weight: 900; }
+.logo-txt { font-size: 16px; font-weight: 800; }
+.logo-sub { font-size: 11px; color: var(--gray-400); margin-top: -1px; }
+.spacer { flex: 1; }
+.tb-back { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--r); border: 1px solid var(--gray-200); background: var(--gray-100); font-size: 13px; font-weight: 600; color: var(--gray-600); cursor: pointer; text-decoration: none; }
+.tb-back:hover { background: var(--gray-200); }
+
+/* ─── PAGE ─────────────────────────── */
+.page { max-width: 920px; margin: 0 auto; padding: 24px 20px 40px; }
+.page-title { font-size: 22px; font-weight: 900; color: var(--gray-900); margin-bottom: 4px; }
+.page-sub { font-size: 14px; color: var(--gray-500); margin-bottom: 28px; }
+
+/* ─── STATUS CARD ───────────────────── */
+.status-card {
+  background: var(--white); border: 1.5px solid var(--gray-200); border-radius: var(--r3);
+  padding: 20px 24px; margin-bottom: 20px; box-shadow: var(--sh);
+  display: flex; align-items: center; gap: 16px;
+}
+.status-ico { font-size: 44px; flex-shrink: 0; }
+.status-info { flex: 1; }
+.status-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.status-desc { font-size: 13px; color: var(--gray-500); }
+.status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+.chip-connected { background: var(--green-light); color: var(--green2); border: 1px solid var(--green-bd); }
+.chip-disconnected { background: var(--red-light); color: var(--red); border: 1px solid var(--red-bd); }
+.chip-waiting { background: var(--amber-light); color: var(--amber); border: 1px solid var(--amber-bd); }
+.chip-sim { background: #f0f0ff; color: var(--purple); border: 1px solid #c4b5fd; }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-green { background: var(--green); animation: pulse2 2s infinite; }
+.dot-red { background: var(--red); }
+.dot-amber { background: var(--amber); animation: pulse2 1.5s infinite; }
+.dot-purple { background: var(--purple); animation: pulse2 1s infinite; }
+@keyframes pulse2 { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ─── SCALE DISPLAY ─────────────────── */
+.scale-display-card {
+  background: var(--gray-900); border-radius: var(--r3); padding: 28px 32px;
+  text-align: center; margin-bottom: 20px; position: relative; overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,.2);
+}
+.scale-display-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(37,99,235,.08) 0%, transparent 60%); }
+.scale-label { font-size: 11px; font-weight: 800; letter-spacing: 3px; color: #475569; text-transform: uppercase; margin-bottom: 10px; }
+.scale-weight { font-family: var(--mono); font-size: 72px; font-weight: 700; letter-spacing: 4px; line-height: 1; transition: all .3s; }
+.scale-weight.stable { color: #4ade80; }
+.scale-weight.unstable { color: #fbbf24; }
+.scale-weight.zero { color: #374151; }
+.scale-weight.overload { color: var(--red); font-size: 48px; }
+.scale-unit { font-size: 16px; font-weight: 600; margin-top: 8px; letter-spacing: 2px; color: #64748b; }
+.scale-status-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.scale-status-badge { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 700; color: #94a3b8; }
+.scale-status-badge.st { color: #4ade80; border-color: rgba(74,222,128,.3); background: rgba(74,222,128,.08); }
+.scale-status-badge.un { color: #fbbf24; border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.08); }
+.scale-status-badge.ov { color: #f87171; border-color: rgba(248,113,113,.3); background: rgba(248,113,113,.08); }
+.scale-raw { font-family: var(--mono); font-size: 11px; color: #475569; margin-top: 10px; letter-spacing: 1px; }
+
+/* ─── TABS ──────────────────────────── */
+.tabs { display: flex; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--r2); padding: 4px; gap: 3px; margin-bottom: 20px; box-shadow: var(--sh); }
+.tab-btn { flex: 1; padding: 9px 12px; border-radius: var(--r); border: none; background: none; font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--gray-500); cursor: pointer; transition: all .13s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tab-btn:hover { background: var(--gray-100); color: var(--gray-700); }
+.tab-btn.active { background: var(--blue); color: white; box-shadow: 0 2px 8px rgba(37,99,235,.3); }
+.tab-btn-badge { background: rgba(255,255,255,.25); color: white; border-radius: 20px; padding: 1px 7px; font-size: 10px; font-weight: 800; }
+.tab-btn:not(.active) .tab-btn-badge { background: var(--gray-100); color: var(--gray-500); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ─── SECTION CARD ──────────────────── */
+.scard { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--r2); padding: 20px; margin-bottom: 16px; box-shadow: var(--sh); }
+.scard-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.scard-sub { font-size: 12px; color: var(--gray-500); margin-bottom: 16px; }
+.fg { margin-bottom: 12px; }
+.fg label { display: block; font-size: 11px; font-weight: 800; color: var(--gray-400); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 5px; }
+.fi { width: 100%; padding: 10px 13px; border-radius: var(--r); border: 1.5px solid var(--gray-200); background: var(--gray-50); font-family: var(--font); font-size: 14px; color: var(--gray-900); outline: none; transition: all .13s; }
+.fi:focus { border-color: var(--blue); background: var(--white); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+select.fi { color: var(--gray-900); cursor: pointer; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn-primary { display: flex; align-items: center; gap: 7px; padding: 11px 20px; background: var(--blue); color: white; border: none; border-radius: var(--r); font-family: var(--font); font-size: 14px; font-weight: 700; cursor: pointer; transition: all .13s; }
+.btn-primary:hover { background: var(--blue2); }
+.btn-primary:active { transform: scale(.97); }
+.btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; }
+.btn-secondary { display: flex; align-items: center; gap: 7px; padding: 11px 20px; background: var(--gray-100); color: var(--gray-700); border: 1.5px solid var(--gray-200); border-radius: var(--r); font-family: var(--font); font-size: 14px; font-weight: 700; cursor: pointer; transition: all .13s; }
+.btn-secondary:hover { background: var(--gray-200); }
+.btn-danger { display: flex; align-items: center; gap: 7px; padding: 11px 20px; background: var(--red-light); color: var(--red); border: 1.5px solid var(--red-bd); border-radius: var(--r); font-family: var(--font); font-size: 14px; font-weight: 700; cursor: pointer; transition: all .13s; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.btn-teal { background: var(--teal-light); color: var(--teal); border-color: var(--teal-bd); }
+.btn-teal:hover { background: #ccfbf1; }
+
+/* ─── ALERT BOXES ───────────────────── */
+.alert { border-radius: var(--r2); padding: 14px 16px; margin-bottom: 14px; display: flex; gap: 12px; align-items: flex-start; }
+.alert-ico { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.alert-text { font-size: 13px; line-height: 1.6; }
+.alert-info { background: var(--blue-light); border: 1px solid var(--blue-bd); color: #1e3a8a; }
+.alert-success { background: var(--green-light); border: 1px solid var(--green-bd); color: #14532d; }
+.alert-warn { background: var(--amber-light); border: 1px solid var(--amber-bd); color: #78350f; }
+.alert-error { background: var(--red-light); border: 1px solid var(--red-bd); color: #7f1d1d; }
+
+/* ─── SERIAL LOG ─────────────────────── */
+.log-wrap { background: var(--gray-900); border-radius: var(--r2); padding: 14px 16px; max-height: 180px; overflow-y: auto; font-family: var(--mono); font-size: 12px; line-height: 1.8; }
+.log-wrap::-webkit-scrollbar { width: 4px; }
+.log-wrap::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+.log-line { color: #94a3b8; }
+.log-line.rx { color: #4ade80; }
+.log-line.tx { color: #60a5fa; }
+.log-line.err { color: #f87171; }
+.log-line.warn { color: #fbbf24; }
+.log-line.sys { color: #c084fc; }
+
+/* ─── SETUP STEPS ───────────────────── */
+.steps { list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--gray-100); }
+.steps li:last-child { border-bottom: none; }
+.steps li::before { content: counter(step); width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: white; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-body { flex: 1; }
+.step-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.step-desc { font-size: 13px; color: var(--gray-500); line-height: 1.6; }
+.step-code { font-family: var(--mono); font-size: 12px; background: var(--gray-900); color: #a5f3fc; border-radius: 7px; padding: 8px 12px; margin-top: 8px; display: block; line-height: 1.7; }
+
+/* ─── GRID ──────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.compat-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compat-table th { background: var(--gray-100); padding: 9px 13px; text-align: left; font-weight: 700; color: var(--gray-600); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--gray-200); }
+.compat-table td { padding: 10px 13px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+.compat-table tr:last-child td { border-bottom: none; }
+.compat-table tr:hover td { background: var(--gray-50); }
+.yes { color: var(--green); font-weight: 700; }
+.no { color: var(--red); font-weight: 700; }
+.part { color: var(--amber); font-weight: 700; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.tag-blue { background: var(--blue-light); color: var(--blue); }
+.tag-green { background: var(--green-light); color: var(--green2); }
+.tag-amber { background: var(--amber-light); color: var(--amber); }
+.tag-red { background: var(--red-light); color: var(--red); }
+.tag-purple { background: #f5f3ff; color: var(--purple); }
+
+/* ─── WEIGHT DEMO ───────────────────── */
+.demo-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.demo-key { padding: 10px 18px; border-radius: var(--r); border: 1.5px solid var(--gray-200); background: var(--white); font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--gray-700); cursor: pointer; transition: all .12s; user-select: none; }
+.demo-key:hover { background: var(--gray-100); border-color: var(--gray-300); }
+.demo-key:active { background: #dbeafe; border-color: var(--blue); color: var(--blue); transform: scale(.95); }
+
+/* ─── PROGRESS ──────────────────────── */
+.progress-bar { height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--blue); transition: width .3s; }
+
+/* ─── RESPONSIVE ─────────────────────── */
+@media (max-width: 640px) {
+  .page { padding: 16px 14px 32px; }
+  .frow { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .scale-weight { font-size: 52px; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab-btn { white-space: nowrap; flex: 0 0 auto; }
+  .status-card { flex-direction: column; text-align: center; }
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+select { color: var(--gray-900); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-ico">P</div>
+    <div>
+      <div class="logo-txt">POSMART</div>
+      <div class="logo-sub">ตัวจัดการเครื่องชั่ง</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <a class="tb-back" href="posmart-pos-v4.html">← กลับหน้า POS</a>
+</header>
+
+<div class="page">
+  <div class="page-title">⚖ เชื่อมต่อเครื่องชั่งดิจิตอล</div>
+  <div class="page-sub">รองรับทั้ง PC (Web Serial API) และ Tablet/iPad (WiFi Bridge)</div>
+
+  <!-- STATUS -->
+  <div class="status-card" id="statusCard">
+    <div class="status-ico" id="statusIco">🔌</div>
+    <div class="status-info">
+      <div class="status-title" id="statusTitle">ยังไม่ได้เชื่อมต่อ</div>
+      <div class="status-desc" id="statusDesc">เลือกวิธีเชื่อมต่อด้านล่าง แล้วกดเชื่อมต่อ</div>
+      <div class="status-chip chip-disconnected" id="statusChip">
+        <div class="chip-dot dot-red"></div>
+        <span id="statusChipTxt">Disconnected</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCALE DISPLAY -->
+  <div class="scale-display-card">
+    <div class="scale-label">Net Weight — น้ำหนักสุทธิ</div>
+    <div class="scale-weight zero" id="scaleWeight">0.000</div>
+    <div class="scale-unit">กิโลกรัม (kg)</div>
+    <div class="scale-status-row">
+      <div class="scale-status-badge" id="scaleStable">—</div>
+      <div class="scale-status-badge" id="scalePort">ไม่มีพอร์ต</div>
+      <div class="scale-status-badge" id="scaleBaud">—</div>
+    </div>
+    <div class="scale-raw" id="scaleRaw">raw: —</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('pc',this)">
+      🖥 PC / Windows
+      <span class="tab-btn-badge">Web Serial</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('wifi',this)">
+      📡 Tablet / iPad
+      <span class="tab-btn-badge">WiFi Bridge</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('compat',this)">
+      📋 ความเข้ากันได้
+    </button>
+    <button class="tab-btn" onclick="switchTab('sim',this)">
+      🎮 ทดสอบ (Simulate)
+    </button>
+  </div>
+
+  <!-- ═══ TAB: PC Serial ═══════════════════════════════ -->
+  <div class="tab-panel active" id="tab-pc">
+
+    <div class="alert alert-info">
+      <div class="alert-ico">ℹ</div>
+      <div class="alert-body">
+        <div class="alert-title">Web Serial API (Chrome เท่านั้น)</div>
+        <div class="alert-text">รองรับ Chrome/Edge เวอร์ชัน 89+ บน Windows, macOS, Linux — ไม่ต้องติดตั้ง Driver พิเศษ เพียงเสียบสาย RS232→USB แล้วกดเชื่อมต่อ</div>
+      </div>
+    </div>
+
+    <div id="serialNotSupported" style="display:none">
+      <div class="alert alert-error">
+        <div class="alert-ico">⚠</div>
+        <div class="alert-body">
+          <div class="alert-title">เบราว์เซอร์นี้ไม่รองรับ Web Serial API</div>
+          <div class="alert-text">กรุณาใช้ <strong>Google Chrome</strong> หรือ <strong>Microsoft Edge</strong> เวอร์ชันล่าสุด หรือใช้แท็บ WiFi Bridge สำหรับ iPad/Safari</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">⚙ ตั้งค่าพอร์ต Serial</div>
+      <div class="scard-sub">ค่าเริ่มต้นเหมาะสำหรับเครื่องชั่งส่วนใหญ่ (9600-8-N-1)</div>
+      <div class="frow">
+        <div class="fg">
+          <label>Baud Rate</label>
+          <select class="fi" id="baudRate">
+            <option value="1200">1200</option>
+            <option value="2400">2400</option>
+            <option value="4800">4800</option>
+            <option value="9600" selected>9600 (ค่าเริ่มต้น)</option>
+            <option value="19200">19200</option>
+            <option value="38400">38400</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Data Bits</label>
+          <select class="fi" id="dataBits">
+            <option value="7">7</option>
+            <option value="8" selected>8 (ค่าเริ่มต้น)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Stop Bits</label>
+          <select class="fi" id="stopBits">
+            <option value="1" selected>1 (ค่าเริ่มต้น)</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Parity</label>
+          <select class="fi" id="parity">
+            <option value="none" selected>None (ค่าเริ่มต้น)</option>
+            <option value="even">Even</option>
+            <option value="odd">Odd</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <label>รูปแบบข้อมูลที่รับได้ (Regex)</label>
+        <input class="fi" id="parsePattern" value="([+-]?\d+\.?\d*)\s*(kg|g|lb)?" placeholder="([+-]?\d+\.?\d*)\s*(kg|g|lb)?">
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px">ตัวอย่างข้อมูลจากเครื่องชั่ง: <span style="font-family:var(--mono);color:var(--teal)">ST,GS,  +5.320 kg</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnConnect" onclick="connectSerial()">
+          🔌 เชื่อมต่อ Serial Port
+        </button>
+        <button class="btn-danger" id="btnDisconnect" onclick="disconnectSerial()" style="display:none">
+          ✕ ยกเลิกการเชื่อมต่อ
+        </button>
+        <button class="btn-secondary" onclick="sendTare()">↺ ส่งคำสั่ง TARE</button>
+        <button class="btn-secondary" onclick="requestWeight()">? ขอน้ำหนัก (P)</button>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">📡 Serial Log</div>
+      <div class="log-wrap" id="serialLog">
+        <div class="log-line sys">[SYS] ระบบพร้อม — รอการเชื่อมต่อ...</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="clearLog()">🗑 ล้าง Log</button>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">🛠 วิธีติดตั้ง (ขั้นตอน)</div>
+      <ol class="steps">
+        <li>
+          <div class="step-body">
+            <div class="step-title">ซื้อสาย USB-to-RS232 (DB9)</div>
+            <div class="step-desc">ราคา 150-300 บาท หาได้ตาม IT Mall หรือ Shopee ค้นหา "USB RS232 DB9 converter" ยี่ห้อที่แนะนำ: CH340, CP2102, FTDI</div>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <div class="step-title">ต่อสายเครื่องชั่ง → USB คอมพิวเตอร์</div>
+            <div class="step-desc">เสียบปลาย DB9 เข้าพอร์ต RS232 ที่เครื่องชั่ง ปลาย USB เสียบคอม Windows จะติดตั้ง Driver อัตโนมัติ</div>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <div class="step-title">เปิด Google Chrome (ไม่ใช่ Safari/Firefox)</div>
+            <div class="step-desc">Web Serial API รองรับเฉพาะ Chrome/Edge กรุณาเปิดหน้านี้ด้วย Chrome</div>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <div class="step-title">กด "เชื่อมต่อ Serial Port"</div>
+            <div class="step-desc">Chrome จะแสดงหน้าต่างให้เลือกพอร์ต เลือก COM port ที่มีชื่อว่า CH340/CP2102/USB Serial</div>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <div class="step-title">ตรวจสอบค่าและทดสอบ</div>
+            <div class="step-desc">วางของบนตาชั่ง ดูว่าค่าน้ำหนักแสดงที่หน้าจอและ Serial Log หากไม่ได้ให้ลองเปลี่ยน Baud Rate เป็น 4800 หรือ 2400</div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: WiFi Bridge ══════════════════════════════ -->
+  <div class="tab-panel" id="tab-wifi">
+
+    <div class="alert alert-warn">
+      <div class="alert-ico">📱</div>
+      <div class="alert-body">
+        <div class="alert-title">iPad และ Safari ไม่รองรับ Web Serial โดยตรง</div>
+        <div class="alert-text">ต้องใช้อุปกรณ์แปลง RS232→WiFi (Serial Server) แล้วโปรแกรมจะเชื่อมผ่าน WebSocket แทน รองรับ iPad ทุกรุ่น, iPhone, Android, Windows ได้เลย</div>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">🌐 เชื่อมต่อผ่าน WiFi Bridge (WebSocket)</div>
+      <div class="scard-sub">ใส่ IP ของอุปกรณ์ RS232→WiFi แล้วกดเชื่อมต่อ</div>
+      <div class="frow">
+        <div class="fg">
+          <label>IP Address ของ Serial Server</label>
+          <input class="fi" id="wsIp" placeholder="192.168.1.100" value="192.168.1.100">
+        </div>
+        <div class="fg">
+          <label>Port (WebSocket)</label>
+          <input class="fi" type="number" id="wsPort" placeholder="8880" value="8880">
+        </div>
+      </div>
+      <div class="fg">
+        <label>Protocol</label>
+        <select class="fi" id="wsProtocol">
+          <option value="ws">ws:// (HTTP network)</option>
+          <option value="wss">wss:// (HTTPS — ต้องมี SSL)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnWsConnect" onclick="connectWifi()">📡 เชื่อมต่อ WiFi Bridge</button>
+        <button class="btn-danger" id="btnWsDisconnect" onclick="disconnectWifi()" style="display:none">✕ ยกเลิก</button>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">🛒 อุปกรณ์ RS232→WiFi ที่แนะนำ</div>
+      <div class="scard-sub">ซื้อแล้วตั้งค่า Baud Rate ให้ตรงกับเครื่องชั่ง แล้วใส่ IP ด้านบน</div>
+      <table class="compat-table">
+        <thead><tr><th>รุ่น</th><th>ราคา (บาท)</th><th>Protocol</th><th>รองรับ</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>USR-WIFI232-T</b><br><span class="tag tag-green">แนะนำ</span></td>
+            <td>~800-1,200</td>
+            <td><span class="tag tag-blue">TCP/WebSocket</span></td>
+            <td class="yes">✓ iPad/PC</td>
+          </tr>
+          <tr>
+            <td><b>HLK-SW16</b><br><span class="tag tag-amber">ราคาถูก</span></td>
+            <td>~500-700</td>
+            <td><span class="tag tag-blue">TCP</span></td>
+            <td class="yes">✓ iPad/PC</td>
+          </tr>
+          <tr>
+            <td><b>WIZnet W5500-EVB</b></td>
+            <td>~1,200</td>
+            <td><span class="tag tag-blue">TCP/WebSocket</span></td>
+            <td class="yes">✓ iPad/PC</td>
+          </tr>
+          <tr>
+            <td><b>Raspberry Pi Zero W</b><br><span class="tag tag-purple">DIY</span></td>
+            <td>~600-900</td>
+            <td><span class="tag tag-blue">WebSocket</span></td>
+            <td class="yes">✓ ทุกอุปกรณ์</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">🛠 วิธีติดตั้ง WiFi Bridge</div>
+      <ol class="steps">
+        <li>
+          <div class="step-body">
+            <div class="step-title">ซื้ออุปกรณ์ RS232→WiFi</div>
+            <div class="step-desc">ค้นหา "RS232 to WiFi Serial Server" บน Shopee/Lazada ราคาเริ่มต้น 500 บาท</div>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <div class="step-title">ตั้งค่า Serial Speed ของอุปกรณ์</div>
+            <div class="step-desc">เปิดหน้า Web Config ของ Serial Server (ปกติ 192.168.4.1) ตั้ง Baud Rate ให้ตรงกับเครื่องชั่ง (9600) และเปิด WebSocket Mode</div>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <div class="step-title">เชื่อม WiFi ให้ iPad และ Serial Server อยู่ Network เดียวกัน</div>
+            <div class="step-desc">ทั้ง iPad และ Serial Server ต้องเชื่อมต่อ WiFi Router เดียวกัน</div>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <div class="step-title">ใส่ IP ของ Serial Server และกดเชื่อมต่อ</div>
+            <div class="step-desc">หา IP ได้จากหน้า Admin ของ Router หรือ App ที่มากับอุปกรณ์</div>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">💡 ตั้งค่า Raspberry Pi Zero W (ตัวเลือก DIY)</div>
+      <div class="scard-sub">ติดตั้ง script นี้บน Pi แล้วเชื่อมเครื่องชั่งผ่าน USB</div>
+      <code class="step-code">
+# ติดตั้ง dependencies
+pip3 install pyserial websockets asyncio
+
+# สร้างไฟล์ scale_bridge.py
+# แล้วรัน:
+python3 scale_bridge.py --port /dev/ttyUSB0 --baud 9600 --wsport 8880
+      </code>
+      <div style="font-size:12px;color:var(--gray-400);margin-top:8px">โค้ด Python สำหรับ bridge จะให้ได้เมื่อต้องการ</div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: Compatibility ════════════════════════════ -->
+  <div class="tab-panel" id="tab-compat">
+    <div class="scard">
+      <div class="scard-title">📋 ตารางความเข้ากันได้</div>
+      <div class="scard-sub">เปรียบเทียบวิธีเชื่อมต่อแต่ละรูปแบบ</div>
+      <table class="compat-table">
+        <thead>
+          <tr>
+            <th>อุปกรณ์</th>
+            <th>Web Serial (USB)</th>
+            <th>WiFi Bridge</th>
+            <th>ค่าใช้จ่ายเพิ่ม</th>
+            <th>ความยุ่งยาก</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>🖥 PC / Notebook</b><br><span class="tag tag-blue">Windows/Mac/Linux</span></td>
+            <td class="yes">✓ รองรับเต็ม</td>
+            <td class="yes">✓ รองรับ</td>
+            <td>สาย USB-RS232 ~200 บาท</td>
+            <td><span class="tag tag-green">ง่ายมาก</span></td>
+          </tr>
+          <tr>
+            <td><b>📱 iPad (iOS/iPadOS)</b></td>
+            <td class="no">✗ ไม่รองรับ</td>
+            <td class="yes">✓ รองรับ</td>
+            <td>WiFi Bridge ~800 บาท</td>
+            <td><span class="tag tag-amber">ปานกลาง</span></td>
+          </tr>
+          <tr>
+            <td><b>🤖 Android Tablet</b></td>
+            <td class="part">△ Chrome ใหม่</td>
+            <td class="yes">✓ รองรับ</td>
+            <td>สาย USB OTG ~100 บาท</td>
+            <td><span class="tag tag-green">ง่าย</span></td>
+          </tr>
+          <tr>
+            <td><b>🌐 iPhone (Safari)</b></td>
+            <td class="no">✗ ไม่รองรับ</td>
+            <td class="yes">✓ รองรับ</td>
+            <td>WiFi Bridge ~800 บาท</td>
+            <td><span class="tag tag-amber">ปานกลาง</span></td>
+          </tr>
+          <tr>
+            <td><b>🖥 Windows + Chrome</b></td>
+            <td class="yes">✓ รองรับเต็ม</td>
+            <td class="yes">✓ รองรับ</td>
+            <td>สาย USB-RS232 ~200 บาท</td>
+            <td><span class="tag tag-green">ง่ายมาก</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="scard">
+        <div class="scard-title">⚖ สัญญาณที่รับจากเครื่องชั่ง</div>
+        <div class="scard-sub">รูปแบบข้อมูล ASCII ที่พบบ่อย</div>
+        <ol class="steps" style="font-size:12px">
+          <li>
+            <div class="step-body">
+              <div class="step-title">รูปแบบมาตรฐาน (Stable)</div>
+              <code class="step-code">ST,GS,  +5.320 kg\r\n</code>
+            </div>
+          </li>
+          <li>
+            <div class="step-body">
+              <div class="step-title">รูปแบบ Unstable</div>
+              <code class="step-code">US,GS,  +5.320 kg\r\n</code>
+            </div>
+          </li>
+          <li>
+            <div class="step-body">
+              <div class="step-title">รูปแบบ Simple</div>
+              <code class="step-code">    5.320\r\n</code>
+            </div>
+          </li>
+          <li>
+            <div class="step-body">
+              <div class="step-title">TCS600 / A12E format</div>
+              <code class="step-code">+5320 g\r\n\nor\n   5.320kg\r\n</code>
+            </div>
+          </li>
+        </tbody>
+        </ol>
+      </div>
+      <div class="scard">
+        <div class="scard-title">📡 คำสั่งที่ส่งไปยังเครื่องชั่ง</div>
+        <div class="scard-sub">คำสั่งควบคุมเครื่องชั่งผ่าน Serial</div>
+        <table class="compat-table" style="font-size:12px">
+          <thead><tr><th>คำสั่ง</th><th>ความหมาย</th></tr></thead>
+          <tbody>
+            <tr><td><code>P\r\n</code></td><td>ขอน้ำหนักปัจจุบัน</td></tr>
+            <tr><td><code>T\r\n</code></td><td>TARE (ตั้งศูนย์)</td></tr>
+            <tr><td><code>Z\r\n</code></td><td>Zero (รีเซ็ต)</td></tr>
+            <tr><td><code>S\r\n</code></td><td>หยุดส่งข้อมูล</td></tr>
+            <tr><td><code>R\r\n</code></td><td>Request (บางรุ่น)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: Simulate ════════════════════════════════ -->
+  <div class="tab-panel" id="tab-sim">
+    <div class="alert alert-success">
+      <div class="alert-ico">🎮</div>
+      <div class="alert-body">
+        <div class="alert-title">โหมดจำลอง — ทดสอบก่อนมีเครื่องชั่งจริง</div>
+        <div class="alert-text">กดปุ่มด้านล่างเพื่อส่งค่าน้ำหนักจำลองเข้าสู่ระบบ ทดสอบว่า UI ทำงานถูกต้องก่อนเชื่อมเครื่องชั่งจริง</div>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">🎯 กดปุ่มจำลองน้ำหนัก</div>
+      <div class="scard-sub">จำลองค่าที่เครื่องชั่งส่งมา ดูการอัปเดตที่จอแสดงผลด้านบน</div>
+      <div class="demo-row">
+        <button class="demo-key" onclick="simWeight('ST,GS,  +0.500 kg')">0.500 kg</button>
+        <button class="demo-key" onclick="simWeight('ST,GS,  +1.250 kg')">1.250 kg</button>
+        <button class="demo-key" onclick="simWeight('ST,GS,  +2.340 kg')">2.340 kg</button>
+        <button class="demo-key" onclick="simWeight('ST,GS,  +5.000 kg')">5.000 kg</button>
+        <button class="demo-key" onclick="simWeight('ST,GS,  +10.500 kg')">10.500 kg</button>
+        <button class="demo-key" onclick="simWeight('US,GS,  +3.210 kg')">Unstable 3.210</button>
+        <button class="demo-key" onclick="simWeight('OL\r\n')">Overload!</button>
+        <button class="demo-key" onclick="simWeight('ST,GS,   +0.000 kg')">Zero</button>
+      </div>
+      <div style="margin-top:14px">
+        <div class="fg">
+          <label>กรอกน้ำหนักเอง (กก.)</label>
+          <div style="display:flex;gap:8px">
+            <input class="fi" type="number" id="simCustom" placeholder="0.000" step="0.001" min="0" style="flex:1;font-family:var(--mono);font-size:18px;font-weight:700;text-align:right">
+            <button class="btn-primary" onclick="simCustom()">▶ ส่ง</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">🔄 Auto-simulate (ตาชั่งเสมือน)</div>
+      <div class="scard-sub">จำลองการวางของบนตาชั่งแบบ real-time</div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnAutoSim" onclick="toggleAutoSim()">▶ เริ่มจำลองอัตโนมัติ</button>
+        <button class="btn-secondary" onclick="simWeight('ST,GS,   +0.000 kg')">🔄 ล้างตาชั่ง</button>
+      </div>
+      <div style="margin-top:12px">
+        <div style="font-size:12px;color:var(--gray-500);margin-bottom:4px">ความคืบหน้า</div>
+        <div class="progress-bar"><div class="progress-fill" id="simProgress" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">📡 Serial Log จำลอง</div>
+      <div class="log-wrap" id="simLog">
+        <div class="log-line sys">[SIM] โหมดจำลอง — กดปุ่มด้านบนเพื่อส่งข้อมูล</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+/* ══════ STATE ══════════════════════════════════ */
+let serialPort = null, serialReader = null, serialWriter = null;
+let wsConn = null;
+let autoSimTimer = null, autoSimRunning = false;
+let currentWeight = 0, isStable = false;
+let lastRaw = '';
+
+/* ══════ TAB SWITCH ═════════════════════════════ */
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ══════ STATUS UI ══════════════════════════════ */
+function setStatus(state, title, desc, port, baud) {
+  const ico = {connected:'🟢', disconnected:'🔌', connecting:'🔄', simulating:'🎮', error:'🔴'}[state] || '🔌';
+  const chipClass = {connected:'chip-connected', disconnected:'chip-disconnected', connecting:'chip-waiting', simulating:'chip-sim', error:'chip-disconnected'}[state];
+  const chipTxt = {connected:'Connected', disconnected:'Disconnected', connecting:'Connecting...', simulating:'Simulating', error:'Error'}[state];
+  const dot = {connected:'dot-green', disconnected:'dot-red', connecting:'dot-amber', simulating:'dot-purple', error:'dot-red'}[state];
+  document.getElementById('statusIco').textContent = ico;
+  document.getElementById('statusTitle').textContent = title;
+  document.getElementById('statusDesc').textContent = desc;
+  const chip = document.getElementById('statusChip');
+  chip.className = 'status-chip ' + chipClass;
+  chip.querySelector('.chip-dot').className = 'chip-dot ' + dot;
+  document.getElementById('statusChipTxt').textContent = chipTxt;
+  if (port) document.getElementById('scalePort').textContent = port;
+  if (baud) document.getElementById('scaleBaud').textContent = baud + ' baud';
+}
+
+function updateScaleDisplay(w, stable, raw) {
+  const el = document.getElementById('scaleWeight');
+  const stEl = document.getElementById('scaleStable');
+  document.getElementById('scaleRaw').textContent = 'raw: ' + (raw || '—');
+  if (raw && (raw.toUpperCase().includes('OL') || raw.toUpperCase().includes('OVER'))) {
+    el.textContent = 'OVERLOAD'; el.className = 'scale-weight overload';
+    stEl.textContent = '⚠ OVERLOAD'; stEl.className = 'scale-status-badge ov';
+    return;
+  }
+  const display = Math.abs(w) < 0.0005 ? '0.000' : (w >= 0 ? '+' : '') + w.toFixed(3);
+  el.textContent = display;
+  el.className = 'scale-weight ' + (Math.abs(w) < 0.0005 ? 'zero' : stable ? 'stable' : 'unstable');
+  stEl.textContent = Math.abs(w) < 0.0005 ? '○ ศูนย์' : stable ? '● Stable' : '◌ Unstable';
+  stEl.className = 'scale-status-badge ' + (stable ? 'st' : 'un');
+  currentWeight = w; isStable = stable;
+}
+
+/* ══════ PARSE WEIGHT ═══════════════════════════ */
+function parseWeightString(str) {
+  if (!str) return null;
+  const s = str.trim();
+  if (/OL|OVER/i.test(s)) return { overload: true, stable: false, weight: 0 };
+  // ST = stable, US = unstable
+  const stable = !/^US/.test(s);
+  // try to extract number
+  const m = s.match(/([+-]?\s*\d+\.?\d*)/);
+  if (!m) return null;
+  const w = parseFloat(m[1].replace(/\s/g, ''));
+  // detect grams
+  const isGrams = /\bg\b/.test(s) && !/kg/.test(s);
+  return { weight: isGrams ? w / 1000 : w, stable, overload: false };
+}
+
+/* ══════ WEB SERIAL API ═════════════════════════ */
+function checkSerialSupport() {
+  if (!('serial' in navigator)) {
+    document.getElementById('serialNotSupported').style.display = 'block';
+    document.getElementById('btnConnect').disabled = true;
+    return false;
+  }
+  return true;
+}
+
+async function connectSerial() {
+  if (!checkSerialSupport()) return;
+  try {
+    setStatus('connecting', 'กำลังเชื่อมต่อ...', 'เลือก Serial Port จากหน้าต่าง Chrome');
+    const baud = parseInt(document.getElementById('baudRate').value);
+    const dataBits = parseInt(document.getElementById('dataBits').value);
+    const stopBits = parseInt(document.getElementById('stopBits').value);
+    const parity = document.getElementById('parity').value;
+
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: baud, dataBits, stopBits, parity });
+
+    addLog('sys', `[SYS] เชื่อมต่อสำเร็จ — Baud: ${baud}, ${dataBits}-${parity[0].toUpperCase()}-${stopBits}`);
+    setStatus('connected', 'เชื่อมต่อแล้ว (Web Serial)', 'กำลังรับข้อมูลจากเครื่องชั่ง', 'Serial Port', baud);
+
+    document.getElementById('btnConnect').style.display = 'none';
+    document.getElementById('btnDisconnect').style.display = 'flex';
+
+    // writer
+    if (serialPort.writable) {
+      serialWriter = serialPort.writable.getWriter();
+    }
+    // start reading
+    readSerial();
+
+  } catch (e) {
+    if (e.name !== 'NotFoundError') {
+      setStatus('error', 'เชื่อมต่อไม่ได้', e.message);
+      addLog('err', '[ERR] ' + e.message);
+    } else {
+      setStatus('disconnected', 'ยกเลิก', 'ผู้ใช้ยกเลิกการเลือก Port');
+    }
+  }
+}
+
+async function readSerial() {
+  const reader = serialPort.readable.getReader();
+  serialReader = reader;
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      // process lines
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop(); // keep incomplete last line
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        lastRaw = line;
+        addLog('rx', '[RX] ' + line);
+        const parsed = parseWeightString(line);
+        if (parsed) updateScaleDisplay(parsed.weight, parsed.stable, line);
+      }
+    }
+  } catch (e) {
+    if (!e.message.includes('cancel')) addLog('err', '[ERR] Read error: ' + e.message);
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function disconnectSerial() {
+  try {
+    if (serialReader) { await serialReader.cancel(); serialReader = null; }
+    if (serialWriter) { serialWriter.releaseLock(); serialWriter = null; }
+    if (serialPort) { await serialPort.close(); serialPort = null; }
+    setStatus('disconnected', 'ยกเลิกการเชื่อมต่อ', 'กด "เชื่อมต่อ" เพื่อเริ่มใหม่');
+    document.getElementById('btnConnect').style.display = 'flex';
+    document.getElementById('btnDisconnect').style.display = 'none';
+    addLog('sys', '[SYS] ยกเลิกการเชื่อมต่อแล้ว');
+    updateScaleDisplay(0, false, '—');
+    document.getElementById('scalePort').textContent = 'ไม่มีพอร์ต';
+    document.getElementById('scaleBaud').textContent = '—';
+  } catch (e) { addLog('err', '[ERR] ' + e.message); }
+}
+
+async function sendSerial(cmd) {
+  if (!serialWriter) { addLog('warn', '[WARN] ยังไม่ได้เชื่อมต่อ'); return; }
+  const enc = new TextEncoder();
+  await serialWriter.write(enc.encode(cmd + '\r\n'));
+  addLog('tx', '[TX] ' + cmd.replace('\r\n', '\\r\\n'));
+}
+
+function sendTare() { sendSerial('T'); }
+function requestWeight() { sendSerial('P'); }
+
+/* ══════ WIFI BRIDGE (WebSocket) ════════════════ */
+function connectWifi() {
+  const ip = document.getElementById('wsIp').value.trim();
+  const port = document.getElementById('wsPort').value.trim();
+  const proto = document.getElementById('wsProtocol').value;
+  if (!ip) { alert('กรุณาใส่ IP Address'); return; }
+  const url = `${proto}://${ip}:${port}`;
+  addLog('sys', '[WS] กำลังเชื่อมต่อ ' + url);
+  setStatus('connecting', 'กำลังเชื่อมต่อ WiFi Bridge...', url);
+  try {
+    wsConn = new WebSocket(url);
+    wsConn.onopen = () => {
+      addLog('sys', '[WS] เชื่อมต่อสำเร็จ ' + url);
+      setStatus('connected', 'เชื่อมต่อ WiFi Bridge แล้ว', url, ip + ':' + port, '9600');
+      document.getElementById('btnWsConnect').style.display = 'none';
+      document.getElementById('btnWsDisconnect').style.display = 'flex';
+    };
+    wsConn.onmessage = (ev) => {
+      const line = ev.data.toString().trim();
+      if (!line) return;
+      addLog('rx', '[WS RX] ' + line);
+      const parsed = parseWeightString(line);
+      if (parsed) updateScaleDisplay(parsed.weight, parsed.stable, line);
+    };
+    wsConn.onerror = (e) => {
+      addLog('err', '[WS ERR] ไม่สามารถเชื่อมต่อ — ตรวจสอบ IP และ Port');
+      setStatus('error', 'เชื่อมต่อไม่ได้', 'ตรวจสอบ IP, Port และ WiFi Bridge');
+    };
+    wsConn.onclose = () => {
+      addLog('sys', '[WS] การเชื่อมต่อปิดแล้ว');
+      setStatus('disconnected', 'การเชื่อมต่อปิด', 'กด "เชื่อมต่อ" เพื่อเริ่มใหม่');
+      document.getElementById('btnWsConnect').style.display = 'flex';
+      document.getElementById('btnWsDisconnect').style.display = 'none';
+    };
+  } catch (e) {
+    addLog('err', '[WS ERR] ' + e.message);
+    setStatus('error', 'ข้อผิดพลาด', e.message);
+  }
+}
+function disconnectWifi() {
+  if (wsConn) { wsConn.close(); wsConn = null; }
+  setStatus('disconnected', 'ยกเลิกแล้ว', '—');
+  document.getElementById('btnWsConnect').style.display = 'flex';
+  document.getElementById('btnWsDisconnect').style.display = 'none';
+}
+
+/* ══════ SIMULATE ═══════════════════════════════ */
+function simWeight(raw) {
+  addLog('sys', '[SIM] → ' + raw.trim(), 'simLog');
+  const parsed = parseWeightString(raw);
+  if (parsed) {
+    updateScaleDisplay(parsed.weight, parsed.stable, raw.trim());
+    setStatus('simulating', 'โหมดจำลอง', `รับค่า: ${parsed.weight.toFixed(3)} kg`, 'Simulated', '—');
+  } else if (/OL/i.test(raw)) {
+    updateScaleDisplay(0, false, raw.trim());
+  }
+}
+
+function simCustom() {
+  const v = parseFloat(document.getElementById('simCustom').value);
+  if (isNaN(v) || v < 0) return;
+  simWeight(`ST,GS,  ${v >= 0 ? '+' : ''}${v.toFixed(3)} kg`);
+}
+
+let simTarget = 0, simCur = 0, simRaf = null;
+function toggleAutoSim() {
+  if (autoSimRunning) {
+    autoSimRunning = false;
+    cancelAnimationFrame(simRaf);
+    document.getElementById('btnAutoSim').textContent = '▶ เริ่มจำลองอัตโนมัติ';
+    document.getElementById('simProgress').style.width = '0%';
+    simWeight('ST,GS,   +0.000 kg');
+  } else {
+    autoSimRunning = true;
+    document.getElementById('btnAutoSim').textContent = '⏹ หยุด';
+    runAutoSim();
+  }
+}
+
+function runAutoSim() {
+  simTarget = parseFloat((0.1 + Math.random() * 9.8).toFixed(3));
+  simCur = 0;
+  let frame = 0; const totalFrames = 40;
+  const step = () => {
+    if (!autoSimRunning) return;
+    frame++;
+    simCur = parseFloat(Math.min(simCur + simTarget / totalFrames, simTarget).toFixed(3));
+    const pct = Math.round(frame / totalFrames * 100);
+    document.getElementById('simProgress').style.width = pct + '%';
+    const stable = pct > 85;
+    simWeight(`${stable ? 'ST' : 'US'},GS,  +${simCur.toFixed(3)} kg`);
+    if (frame < totalFrames) {
+      simRaf = requestAnimationFrame(step);
+    } else {
+      setTimeout(() => { if (autoSimRunning) { simWeight('ST,GS,   +0.000 kg'); setTimeout(runAutoSim, 1000); } }, 2000);
+    }
+  };
+  simRaf = requestAnimationFrame(step);
+}
+
+/* ══════ LOG ════════════════════════════════════ */
+function addLog(type, msg, targetId = 'serialLog') {
+  const el = document.getElementById(targetId);
+  const line = document.createElement('div');
+  line.className = 'log-line ' + type;
+  const time = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  line.textContent = `[${time}] ${msg}`;
+  el.appendChild(line);
+  // keep max 80 lines
+  while (el.children.length > 80) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('serialLog').innerHTML = '<div class="log-line sys">[SYS] Log ถูกล้างแล้ว</div>';
+}
+
+/* ══════ INIT ════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  checkSerialSupport();
+  updateScaleDisplay(0, false, '—');
+});
+</script>
+</body>
+</html>

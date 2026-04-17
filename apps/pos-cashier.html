@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>POSMART</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #f5f7fa; --white: #ffffff; --gray-50: #f8fafc; --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0; --gray-300: #cbd5e1; --gray-400: #94a3b8;
+  --gray-500: #64748b; --gray-700: #334155; --gray-900: #0f172a;
+  --blue: #2563eb; --blue2: #1d4ed8; --blue-light: #eff6ff; --blue-border: #bfdbfe;
+  --green: #16a34a; --green2: #15803d; --green-light: #f0fdf4;
+  --red: #dc2626; --amber: #d97706; --teal: #0d9488; --purple: #7c3aed;
+  --font: 'Noto Sans Thai', sans-serif; --mono: 'IBM Plex Mono', monospace;
+  --r: 12px; --r2: 16px; --r3: 20px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+html { height: 100%; background: var(--gray-900); }
+body { font-family: var(--font); color: var(--gray-900); height: 100%; overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+/* ════ APP SHELL ════════════════════════════ */
+#app { height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+
+/* ════ LOGIN ════════════════════════════════ */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--gray-900);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; padding-top: calc(24px + var(--safe-top));
+  gap: 20px;
+}
+.login-card {
+  background: var(--white); border-radius: 24px; padding: 28px 24px;
+  width: 100%; max-width: 400px;
+  box-shadow: 0 32px 80px rgba(0,0,0,.5);
+}
+.login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.login-logo-ico { width: 46px; height: 46px; background: var(--blue); border-radius: 13px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 900; }
+.login-logo-name { font-size: 20px; font-weight: 900; color: var(--gray-900); }
+.login-logo-sub { font-size: 11px; color: var(--gray-400); margin-top: -1px; }
+.login-sect-title { font-size: 13px; font-weight: 800; color: var(--gray-500); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; }
+.user-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.user-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: var(--r2); border: 2px solid var(--gray-200);
+  cursor: pointer; transition: all .15s; background: var(--gray-50);
+}
+.user-row:hover, .user-row:active { border-color: var(--blue); background: var(--blue-light); }
+.user-row.sel { border-color: var(--blue); background: var(--blue-light); }
+.user-av { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: white; flex-shrink: 0; }
+.user-info { flex: 1; }
+.user-name { font-size: 14px; font-weight: 700; }
+.user-role { font-size: 11px; color: var(--gray-400); }
+.user-check { color: var(--blue); font-size: 18px; display: none; }
+.user-row.sel .user-check { display: block; }
+
+/* PIN */
+.pin-area { display: none; }
+.pin-area.show { display: block; }
+.pin-label { font-size: 12px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 10px; }
+.pin-dots { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gray-300); transition: all .15s; }
+.pin-dot.on { background: var(--blue); border-color: var(--blue); transform: scale(1.15); }
+.pin-dot.err { background: var(--red); border-color: var(--red); animation: shake .3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+.pin-pad { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.pkey {
+  aspect-ratio: 1.6; border-radius: var(--r); border: 2px solid var(--gray-200);
+  background: var(--white); font-family: var(--font); font-size: 22px; font-weight: 700; color: var(--gray-900);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all .1s; user-select: none; -webkit-user-select: none;
+}
+.pkey:active { background: #dbeafe; border-color: var(--blue); transform: scale(.93); }
+.pkey.del { background: var(--gray-100); font-size: 18px; }
+.pkey.go { background: var(--blue); border-color: var(--blue); color: white; font-size: 15px; font-weight: 800; }
+.pkey.go:active { background: var(--blue2); }
+.pin-err { font-size: 12px; color: var(--red); text-align: center; margin-top: 8px; min-height: 18px; font-weight: 600; }
+
+/* ════ TOPBAR ════════════════════════════════ */
+.topbar {
+  background: var(--white); border-bottom: 1px solid var(--gray-200);
+  padding: 0 14px; padding-top: var(--safe-top);
+  height: calc(52px + var(--safe-top));
+  display: flex; align-items: flex-end; padding-bottom: 0;
+  flex-shrink: 0; z-index: 50;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.topbar-inner { display: flex; align-items: center; gap: 8px; width: 100%; height: 52px; }
+.tb-logo { display: flex; align-items: center; gap: 8px; }
+.tb-logo-ico { width: 30px; height: 30px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 900; flex-shrink: 0; }
+.tb-logo-txt { font-size: 15px; font-weight: 900; letter-spacing: -.3px; }
+.tb-branch { display: flex; align-items: center; gap: 5px; background: var(--blue-light); border: 1px solid var(--blue-border); border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: var(--blue); }
+.tb-branch-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.tb-spacer { flex: 1; }
+.tb-shift { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: var(--gray-100); cursor: pointer; }
+.tb-shift-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+.tb-shift-dot.off { background: var(--gray-400); animation: none; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+.tb-shift-lbl { font-size: 11px; font-weight: 700; color: var(--gray-600); }
+.tb-clock { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--gray-500); }
+.tb-user { display: flex; align-items: center; gap: 7px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.tb-user:active { background: var(--gray-100); }
+.tb-user-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: white; }
+.tb-user-nm { font-size: 12px; font-weight: 700; }
+.tb-logout { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--gray-200); background: var(--gray-100); font-size: 11px; font-weight: 700; color: var(--gray-500); cursor: pointer; white-space: nowrap; }
+
+/* ════ MAIN AREA ════════════════════════════ */
+/* iPad landscape: side by side | Phone + iPad portrait: tabs */
+.pos-body {
+  flex: 1; overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 340px; /* iPad landscape default */
+}
+
+/* PRODUCT PANEL */
+.prod-panel { display: flex; flex-direction: column; overflow: hidden; }
+
+/* SEARCH ROW */
+.search-row {
+  padding: 10px 12px; background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  display: flex; gap: 8px; flex-shrink: 0;
+}
+.srch-wrap { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 10px; padding: 8px 13px; transition: all .13s; }
+.srch-wrap:focus-within { background: var(--white); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+.srch-wrap input { background: none; border: none; outline: none; font-family: var(--font); font-size: 14px; font-weight: 500; color: var(--gray-900); width: 100%; }
+.srch-wrap input::placeholder { color: var(--gray-400); }
+.srch-ico { color: var(--gray-400); font-size: 16px; flex-shrink: 0; }
+.sbtn { display: flex; align-items: center; gap: 5px; border: none; border-radius: 10px; padding: 0 13px; height: 40px; font-family: var(--font); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all .13s; }
+.sbtn-scan { background: var(--blue); color: white; }
+.sbtn-wt { background: var(--teal); color: white; }
+.sbtn:active { opacity: .82; transform: scale(.97); }
+
+/* CAT TABS — horizontal scroll */
+.cat-bar { background: var(--white); border-bottom: 1px solid var(--gray-200); overflow-x: auto; flex-shrink: 0; }
+.cat-bar::-webkit-scrollbar { height: 0; }
+.cat-tabs { display: flex; padding: 0 12px; gap: 0; min-width: max-content; }
+.ctab { display: flex; align-items: center; gap: 6px; padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--gray-400); cursor: pointer; white-space: nowrap; border-bottom: 2.5px solid transparent; transition: all .13s; user-select: none; }
+.ctab:active { color: var(--gray-700); }
+.ctab.on { color: var(--blue); border-bottom-color: var(--blue); }
+.ctab-n { background: var(--gray-100); color: var(--gray-400); border-radius: 20px; padding: 1px 7px; font-size: 10px; font-weight: 700; }
+.ctab.on .ctab-n { background: #dbeafe; color: var(--blue); }
+
+/* SUBCAT PILLS */
+.sub-bar { padding: 8px 12px; display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; background: var(--white); border-bottom: 1px solid var(--gray-200); }
+.sub-bar::-webkit-scrollbar { height: 0; }
+.spill { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--gray-200); background: var(--white); font-size: 12px; font-weight: 600; color: var(--gray-500); cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all .12s; user-select: none; }
+.spill.on { background: var(--gray-900); border-color: var(--gray-900); color: white; }
+.spill:active { transform: scale(.95); }
+
+/* PRODUCT GRID */
+.prod-grid {
+  flex: 1; overflow-y: auto; padding: 12px;
+  display: grid; gap: 10px;
+  align-content: start;
+  /* 4 cols on iPad landscape, 3 on portrait, 2 on phone */
+  grid-template-columns: repeat(4, 1fr);
+}
+.prod-grid::-webkit-scrollbar { width: 3px; }
+.prod-grid::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+
+/* PRODUCT CARD — touch friendly big tap area */
+.pc {
+  background: var(--white); border: 1.5px solid var(--gray-200); border-radius: var(--r2);
+  overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none;
+  position: relative; transition: border-color .12s;
+  /* min touch target */
+  min-height: 140px;
+}
+.pc:active { background: #f8f9fb; transform: scale(.97); transition: transform .08s; }
+.pc.oos { opacity: .5; pointer-events: none; }
+.pc-img { width: 100%; aspect-ratio: 1/1; background: var(--gray-100); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+.pc-img img { width: 100%; height: 100%; object-fit: cover; }
+.pc-emoji { font-size: 40px; line-height: 1; }
+.pc-type { position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
+.pt-fresh { background: rgba(22,163,74,.14); color: #15803d; }
+.pt-veg   { background: rgba(101,163,13,.14); color: #3f6212; }
+.pt-pack  { background: rgba(37,99,235,.14); color: #1e40af; }
+.pt-bulk  { background: rgba(217,119,6,.14); color: #92400e; }
+.pt-daily { background: rgba(124,58,237,.14); color: #6d28d9; }
+.pc-stk { position: absolute; top: 6px; right: 6px; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
+.s-low { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+.s-out { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+.pc-cbadge {
+  position: absolute; bottom: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--blue); color: white; font-size: 10px; font-weight: 900;
+  display: none; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(37,99,235,.4);
+}
+.pc-cbadge.on { display: flex; }
+.pc-body { padding: 8px 9px 9px; }
+.pc-nm { font-size: 12px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-pr { font-size: 14px; font-weight: 900; color: var(--blue); }
+.pc-unit { font-size: 10px; color: var(--gray-400); }
+.pc-st { font-size: 10px; color: var(--gray-400); margin-top: 2px; }
+.pc-st.low { color: var(--amber); font-weight: 700; }
+.pc-st.out { color: var(--red); font-weight: 700; }
+.pc-wt { font-size: 10px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+.sec-hd { grid-column: 1/-1; display: flex; align-items: center; gap: 8px; padding: 2px 0 4px; }
+.sec-hd-ln { flex: 1; height: 1px; background: var(--gray-200); }
+.sec-hd-tx { font-size: 10px; font-weight: 800; color: var(--gray-400); text-transform: uppercase; letter-spacing: .8px; white-space: nowrap; }
+
+/* ════ CART PANEL ═══════════════════════════ */
+.cart-panel { background: var(--white); border-left: 1px solid var(--gray-200); display: flex; flex-direction: column; overflow: hidden; }
+.cart-hd { padding: 12px 14px; border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+.cart-title { font-size: 15px; font-weight: 800; flex: 1; }
+.cart-cnt { background: var(--blue); color: white; border-radius: 20px; padding: 2px 9px; font-size: 12px; font-weight: 800; min-width: 24px; text-align: center; }
+.cart-clr { background: #fee2e2; border: none; border-radius: 8px; padding: 6px 11px; font-family: var(--font); font-size: 12px; font-weight: 700; color: var(--red); cursor: pointer; }
+.cart-clr:active { background: #fecaca; }
+
+.cart-body { flex: 1; overflow-y: auto; }
+.cart-body::-webkit-scrollbar { width: 0; }
+.cart-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--gray-300); }
+.cart-empty-ico { font-size: 44px; opacity: .4; }
+
+/* CART ITEM */
+.ci { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-bottom: 1px solid var(--gray-100); }
+.ci-img { width: 40px; height: 40px; border-radius: 9px; background: var(--gray-100); display: flex; align-items: center; justify-content: center; font-size: 19px; overflow: hidden; flex-shrink: 0; }
+.ci-img img { width: 100%; height: 100%; object-fit: cover; }
+.ci-info { flex: 1; min-width: 0; }
+.ci-nm { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-sub { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+.ci-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ci-tot { font-size: 13px; font-weight: 800; color: var(--gray-900); }
+.qw { display: flex; align-items: center; gap: 5px; }
+.qb {
+  width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid var(--gray-200);
+  background: var(--white); cursor: pointer; font-size: 16px; font-weight: 700; color: var(--gray-500);
+  display: flex; align-items: center; justify-content: center; user-select: none;
+  transition: all .1s;
+}
+.qb:active { background: #dbeafe; border-color: var(--blue); color: var(--blue); }
+.qb.m:active { background: #fee2e2; border-color: var(--red); color: var(--red); }
+.qn { font-size: 14px; font-weight: 900; min-width: 20px; text-align: center; }
+.ci-del { background: none; border: none; cursor: pointer; font-size: 14px; color: var(--gray-300); padding: 4px; }
+.ci-del:active { color: var(--red); }
+
+/* CART FOOTER */
+.cart-ft { border-top: 1px solid var(--gray-200); padding: 12px 14px; flex-shrink: 0; }
+.disc-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.disc-w { flex: 1; display: flex; align-items: center; gap: 7px; background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 10px; padding: 7px 12px; transition: all .13s; }
+.disc-w:focus-within { background: var(--white); border-color: var(--amber); }
+.disc-lbl { font-size: 12px; font-weight: 600; color: var(--gray-400); white-space: nowrap; }
+.disc-inp { background: none; border: none; outline: none; font-family: var(--font); font-size: 14px; font-weight: 700; color: var(--gray-900); width: 55px; text-align: right; }
+.disc-sel { background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 10px; padding: 7px 9px; font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--gray-900); outline: none; cursor: pointer; }
+.summ { background: var(--gray-50); border-radius: var(--r2); padding: 10px 13px; margin-bottom: 10px; }
+.sr { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.sr:last-child { margin-bottom: 0; }
+.sr .sl { color: var(--gray-500); }
+.sr .sv { font-weight: 700; }
+.sr.disc .sv { color: var(--red); }
+.sdiv { height: 1px; background: var(--gray-200); margin: 7px 0; }
+.tot-row { display: flex; justify-content: space-between; align-items: center; }
+.tot-lbl { font-size: 14px; font-weight: 800; }
+.tot-amt { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--blue); letter-spacing: -1px; }
+.pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+.pbtn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 12px 6px; border-radius: var(--r2); border: none; cursor: pointer;
+  font-family: var(--font); transition: all .13s; user-select: none;
+}
+.pbtn:active { opacity: .82; transform: scale(.96); }
+.pbtn-i { font-size: 20px; line-height: 1; }
+.pbtn-l { font-size: 13px; font-weight: 800; }
+.pbtn-s { font-size: 10px; opacity: .75; }
+.pb-cash { background: var(--green); color: white; }
+.pb-qr   { background: #7c3aed; color: white; }
+.pb-card { background: #1e293b; color: white; }
+.pb-spl  { background: var(--amber); color: white; }
+
+/* ════ BOTTOM CART TAB (phone/portrait) ══════ */
+.cart-fab {
+  display: none;
+  position: fixed; bottom: calc(16px + var(--safe-bottom)); right: 16px; z-index: 200;
+  background: var(--blue); color: white; border: none; border-radius: 50%;
+  width: 60px; height: 60px; font-size: 24px; cursor: pointer; user-select: none;
+  box-shadow: 0 8px 24px rgba(37,99,235,.45);
+  align-items: center; justify-content: center;
+  transition: transform .15s;
+}
+.cart-fab:active { transform: scale(.9); }
+.cart-fab-badge {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--red); color: white; border-radius: 50%; width: 22px; height: 22px;
+  font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--white); display: none;
+}
+.cart-fab-badge.on { display: flex; }
+
+/* CART SLIDE-UP SHEET (mobile) */
+.cart-sheet {
+  display: none;
+  position: fixed; inset: 0; z-index: 400;
+}
+.cart-sheet.open { display: flex; flex-direction: column; }
+.cart-sheet-backdrop { flex: 1; background: rgba(0,0,0,.5); }
+.cart-sheet-inner {
+  background: var(--white); border-radius: 20px 20px 0 0;
+  padding-bottom: var(--safe-bottom);
+  max-height: 92dvh; display: flex; flex-direction: column;
+  animation: slideUp .25s cubic-bezier(.32,.72,0,1);
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.sheet-handle { width: 36px; height: 4px; background: var(--gray-300); border-radius: 2px; margin: 10px auto 14px; flex-shrink: 0; }
+
+/* ════ MODALS ════════════════════════════════ */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 600; padding-bottom: var(--safe-bottom); }
+.modal-bg.open { display: flex; animation: fadeIn .15s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal { background: var(--white); border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; max-height: 95dvh; overflow-y: auto; animation: slideUp .2s cubic-bezier(.32,.72,0,1); }
+.modal-handle { width: 36px; height: 4px; background: var(--gray-200); border-radius: 2px; margin: 10px auto 4px; }
+.modal-hd { padding: 8px 18px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--gray-100); }
+.modal-title { font-size: 16px; font-weight: 800; }
+.modal-x { width: 32px; height: 32px; border-radius: 50%; background: var(--gray-100); border: none; cursor: pointer; font-size: 16px; color: var(--gray-500); display: flex; align-items: center; justify-content: center; }
+.modal-body { padding: 16px 18px; }
+.modal-ft { padding: 12px 18px; padding-bottom: calc(12px + var(--safe-bottom)); border-top: 1px solid var(--gray-100); display: flex; gap: 9px; }
+.mbtn-c { flex: 1; padding: 13px; border-radius: var(--r2); border: 1.5px solid var(--gray-200); background: var(--gray-100); font-family: var(--font); font-size: 14px; font-weight: 700; color: var(--gray-600); cursor: pointer; }
+.mbtn-o { flex: 2; padding: 13px; border-radius: var(--r2); border: none; background: var(--blue); color: white; font-family: var(--font); font-size: 14px; font-weight: 800; cursor: pointer; }
+.mbtn-g { background: var(--green); }
+.mbtn-o:active, .mbtn-c:active { opacity: .8; transform: scale(.98); }
+.mfg { margin-bottom: 13px; }
+.mfg label { display: block; font-size: 11px; font-weight: 800; color: var(--gray-400); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 5px; }
+.mfi { width: 100%; padding: 11px 13px; border-radius: var(--r); border: 1.5px solid var(--gray-200); background: var(--gray-100); font-family: var(--font); font-size: 15px; color: var(--gray-900); outline: none; transition: all .13s; }
+.mfi:focus { border-color: var(--blue); background: var(--white); }
+select.mfi { color: var(--gray-900); }
+
+/* PAY MODAL */
+.pay-disp { background: var(--gray-100); border-radius: var(--r2); padding: 16px; text-align: center; margin-bottom: 14px; }
+.pay-tag { display: inline-flex; align-items: center; gap: 5px; background: #dbeafe; border: 1px solid var(--blue-border); color: var(--blue); border-radius: 20px; padding: 3px 12px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.pay-big { font-family: var(--mono); font-size: 46px; font-weight: 700; letter-spacing: -2px; }
+.pay-big span { font-size: 22px; font-weight: 500; color: var(--gray-400); margin-right: 2px; }
+/* CASH NUMPAD */
+.cash-disp { background: var(--gray-900); border-radius: var(--r2); padding: 14px 18px; display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.cash-pfx { font-family: var(--mono); font-size: 20px; color: #4b5563; font-weight: 500; }
+.cash-val { font-family: var(--mono); font-size: 36px; font-weight: 700; color: #4ade80; flex: 1; text-align: right; min-height: 44px; letter-spacing: 1px; }
+.cash-val.z { color: #374151; }
+.quick-row { display: flex; gap: 7px; margin-bottom: 10px; flex-wrap: wrap; }
+.qa { padding: 8px 13px; border-radius: 10px; border: 1.5px solid var(--gray-200); background: var(--gray-100); font-family: var(--font); font-size: 13px; font-weight: 800; color: var(--gray-700); cursor: pointer; transition: all .12s; }
+.qa:active { background: #dbeafe; border-color: var(--blue); color: var(--blue); }
+.numpad { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 10px; }
+.nk { aspect-ratio: 1.6; border-radius: var(--r); border: 1.5px solid var(--gray-200); background: var(--white); font-family: var(--font); font-size: 22px; font-weight: 700; color: var(--gray-900); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .1s; user-select: none; }
+.nk:active { background: #dbeafe; border-color: var(--blue); transform: scale(.93); }
+.nk.del { background: var(--gray-100); font-size: 17px; }
+.change-box { border-radius: var(--r2); padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+.cb-ok   { background: #f0fdf4; border: 1.5px solid #86efac; }
+.cb-und  { background: #fef2f2; border: 1.5px solid #fca5a5; }
+.cb-ev   { background: #f0f9ff; border: 1.5px solid #7dd3fc; }
+.cb-lbl { font-size: 13px; font-weight: 700; }
+.ok-c { color: var(--green); } .und-c { color: var(--red); } .ev-c { color: #0369a1; }
+.cb-val { font-family: var(--mono); font-size: 22px; font-weight: 800; }
+
+/* DRAWER ANIM */
+#drawerAnim { position: fixed; inset: 0; z-index: 900; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.7); backdrop-filter: blur(8px); }
+#drawerAnim.on { display: flex; animation: fadeIn .15s; }
+.drawer-box { background: var(--white); border-radius: 24px; padding: 36px 32px; text-align: center; box-shadow: 0 40px 80px rgba(0,0,0,.4); animation: pop .4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pop { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+.drawer-ico { font-size: 80px; display: block; animation: drawerBounce .6s .1s ease forwards; }
+@keyframes drawerBounce { 0%{transform:translateY(0)} 30%{transform:translateY(-18px)} 60%{transform:translateY(-8px)} 80%{transform:translateY(-14px)} 100%{transform:translateY(-12px)} }
+.drawer-title { font-size: 22px; font-weight: 900; color: var(--green); margin: 10px 0 4px; }
+.drawer-change { font-size: 15px; color: var(--gray-500); }
+.drawer-change b { font-family: var(--mono); font-size: 26px; color: var(--green); }
+
+/* SCALE */
+.scale-scr { background: #0f172a; border-radius: 14px; padding: 18px; text-align: center; margin-bottom: 12px; }
+.scale-lbl { font-size: 10px; font-weight: 700; letter-spacing: 3px; color: #475569; text-transform: uppercase; margin-bottom: 6px; }
+.scale-val { font-family: var(--mono); font-size: 52px; font-weight: 600; color: #4ade80; letter-spacing: 4px; line-height: 1; }
+.scale-unit { font-size: 12px; color: #64748b; margin-top: 5px; letter-spacing: 2px; }
+.scale-btns { display: flex; gap: 7px; margin-bottom: 10px; }
+.scbtn { flex: 1; padding: 11px; border-radius: var(--r); border: none; font-family: var(--font); font-size: 13px; font-weight: 700; cursor: pointer; }
+.sc-sim { background: #dcfce7; color: var(--green2); }
+.sc-tare { background: var(--gray-100); border: 1.5px solid var(--gray-200); color: var(--gray-600); }
+.calc-box { background: #eff6ff; border: 1.5px solid var(--blue-border); border-radius: var(--r2); padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; }
+.calc-lbl { font-size: 12px; color: var(--blue); font-weight: 600; }
+.calc-fml { font-size: 11px; color: #93c5fd; margin-top: 1px; }
+.calc-amt { font-size: 22px; font-weight: 900; color: var(--blue2); }
+
+/* SHIFT MODAL */
+.shift-rep { background: var(--gray-100); border-radius: var(--r2); padding: 14px; margin-bottom: 14px; }
+.shrow { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--gray-200); font-size: 13px; }
+.shrow:last-child { border-bottom: none; }
+.shrow.total { font-size: 15px; font-weight: 900; color: var(--blue); padding-top: 10px; }
+.shrow .sl { color: var(--gray-500); }
+.shrow .sv { font-weight: 700; }
+
+/* RECEIPT */
+.rcp { background: white; color: #111; padding: 18px; border-radius: 10px; font-family: var(--mono); font-size: 12px; line-height: 1.8; border: 1px solid var(--gray-200); max-width: 280px; margin: 0 auto; }
+.rcp-hd { text-align: center; font-size: 16px; font-weight: 900; letter-spacing: 2px; }
+.rcp-info { text-align: center; font-size: 10px; color: #888; }
+.rcp-ln { border: none; border-top: 1px dashed #ccc; margin: 7px 0; }
+.rcp-row { display: flex; justify-content: space-between; }
+.rcp-tot { font-size: 14px; font-weight: 900; }
+
+/* ════ RESPONSIVE ══════════════════════════ */
+
+/* iPad landscape (>= 900px wide) */
+@media (min-width: 900px) {
+  .pos-body { grid-template-columns: 1fr 340px; }
+  .cart-sheet { display: none !important; }
+  .cart-fab { display: none !important; }
+  .cart-panel { display: flex; }
+  .prod-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* iPad portrait (600-899px) */
+@media (min-width: 600px) and (max-width: 899px) {
+  .pos-body { grid-template-columns: 1fr; }
+  .cart-panel { display: none; }
+  .cart-fab { display: flex; }
+  .prod-grid { grid-template-columns: repeat(4, 1fr); }
+  .topbar-inner .tb-clock { display: none; }
+}
+
+/* Phone (< 600px) */
+@media (max-width: 599px) {
+  .pos-body { grid-template-columns: 1fr; }
+  .cart-panel { display: none; }
+  .cart-fab { display: flex; }
+  .prod-grid { grid-template-columns: repeat(3, 1fr); }
+  .topbar-inner .tb-branch { display: none; }
+  .topbar-inner .tb-clock { display: none; }
+  .topbar-inner .tb-logout { display: none; }
+  .sbtn-scan span { display: none; }
+  .sbtn-wt span { display: none; }
+  .ctab { padding: 10px 12px; font-size: 12px; }
+}
+
+/* Tiny phone */
+@media (max-width: 380px) {
+  .prod-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
+}
+
+/* Sheet inner on tablet  */
+@media (min-width: 600px) {
+  .cart-sheet-inner { border-radius: 20px; margin: auto; width: 100%; max-width: 480px; }
+  .cart-sheet-backdrop { background: transparent; }
+  .cart-sheet { align-items: center; justify-content: center; background: rgba(0,0,0,.5); }
+}
+
+/* Large screens */
+@media (min-width: 1200px) {
+  .pos-body { grid-template-columns: 1fr 400px; }
+  .prod-grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+select { color: var(--gray-900); }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-ico">P</div>
+      <div>
+        <div class="login-logo-name">POSMART</div>
+        <div class="login-logo-sub">ระบบขายหน้าร้าน</div>
+      </div>
+    </div>
+    <div class="login-sect-title">เลือกพนักงาน</div>
+    <div class="user-list" id="userList"></div>
+    <div class="pin-area" id="pinArea">
+      <div class="login-sect-title" id="pinTitle">กรอก PIN</div>
+      <div class="pin-dots" id="pinDots"></div>
+      <div class="pin-pad" id="pinPad"></div>
+      <div class="pin-err" id="pinErr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ══════════════════════════════════ -->
+<div id="app" style="display:none">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="tb-logo">
+        <div class="tb-logo-ico">P</div>
+        <span class="tb-logo-txt">POSMART</span>
+      </div>
+      <div class="tb-branch"><div class="tb-branch-dot"></div>สำนักงานใหญ่</div>
+      <div class="tb-spacer"></div>
+      <div class="tb-shift" onclick="showShiftMenu()" id="shiftChip">
+        <div class="tb-shift-dot" id="shiftDot"></div>
+        <span class="tb-shift-lbl" id="shiftLbl">เปิดกะ</span>
+      </div>
+      <div class="tb-clock" id="clock">--:--</div>
+      <div class="tb-user" onclick="showShiftMenu()">
+        <div class="tb-user-av" id="tbUserAv" style="background:#2563eb">U</div>
+        <span class="tb-user-nm" id="tbUserNm">—</span>
+      </div>
+      <button class="tb-logout" onclick="logout()">ออก</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="pos-body">
+
+    <!-- PRODUCTS -->
+    <div class="prod-panel">
+      <div class="search-row">
+        <div class="srch-wrap">
+          <span class="srch-ico">🔍</span>
+          <input id="srch" type="text" placeholder="ค้นหาหรือสแกนบาร์โค้ด..." oninput="renderProds()" onkeydown="onScan(event)">
+        </div>
+        <button class="sbtn sbtn-scan" onclick="document.getElementById('srch').focus()"><span>▐▌</span>สแกน</button>
+        <button class="sbtn sbtn-wt" onclick="openModal('wtModal')"><span>⚖</span>ชั่ง</button>
+      </div>
+      <div class="cat-bar"><div class="cat-tabs" id="catTabs"></div></div>
+      <div class="sub-bar" id="subBar"></div>
+      <div class="prod-grid" id="prodGrid"></div>
+    </div>
+
+    <!-- CART (desktop/landscape) -->
+    <div class="cart-panel" id="cartPanelDesk">
+      <div class="cart-hd">
+        <span class="cart-title">รายการสั่งซื้อ</span>
+        <span class="cart-cnt" id="cartCntD">0</span>
+        <button class="cart-clr" onclick="clearCart()">🗑 ล้าง</button>
+      </div>
+      <div class="cart-body" id="cartBodyD">
+        <div class="cart-empty"><div class="cart-empty-ico">🛒</div><div style="font-size:13px;font-weight:600">ยังไม่มีสินค้า</div></div>
+      </div>
+      <div class="cart-ft" id="cartFtD"></div>
+    </div>
+  </div>
+
+  <!-- FAB CART BUTTON (mobile/portrait) -->
+  <button class="cart-fab" id="cartFab" onclick="openCartSheet()">
+    🛒
+    <div class="cart-fab-badge" id="cartFabBadge">0</div>
+  </button>
+</div>
+
+<!-- ═══ CART SHEET (mobile) ══════════════════ -->
+<div class="cart-sheet" id="cartSheet">
+  <div class="cart-sheet-backdrop" onclick="closeCartSheet()"></div>
+  <div class="cart-sheet-inner">
+    <div class="sheet-handle"></div>
+    <div class="cart-hd" style="border-bottom:1px solid var(--gray-200)">
+      <span class="cart-title">รายการสั่งซื้อ</span>
+      <span class="cart-cnt" id="cartCntS">0</span>
+      <div style="flex:1"></div>
+      <button class="cart-clr" onclick="clearCart()">🗑 ล้าง</button>
+      <button onclick="closeCartSheet()" style="background:var(--gray-100);border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;margin-left:6px">✕</button>
+    </div>
+    <div class="cart-body" id="cartBodyS" style="max-height:40dvh;overflow-y:auto"></div>
+    <div class="cart-ft" id="cartFtS" style="padding-bottom:calc(14px + var(--safe-bottom))"></div>
+  </div>
+</div>
+
+<!-- ═══ PAY MODAL ═════════════════════════════ -->
+<div class="modal-bg" id="payModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-hd">
+    <div class="modal-title" id="payTitle">ชำระเงิน</div>
+    <button class="modal-x" onclick="closeModal('payModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="pay-disp">
+      <div class="pay-tag" id="payTag">💵 เงินสด</div>
+      <div class="pay-big"><span>฿</span><span id="payAmt">0.00</span></div>
+    </div>
+    <div id="cashPart">
+      <div class="cash-disp">
+        <span class="cash-pfx">฿</span>
+        <div class="cash-val z" id="cashVal">_</div>
+      </div>
+      <div class="quick-row" id="quickRow"></div>
+      <div class="numpad" id="numpad"></div>
+      <div class="change-box" id="changeBox">
+        <div><div class="cb-lbl" id="cLbl">เงินทอน</div></div>
+        <div class="cb-val" id="cVal">฿0.00</div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-ft">
+    <button class="mbtn-c" onclick="closeModal('payModal')">ยกเลิก</button>
+    <button class="mbtn-o mbtn-g" onclick="confirmPay()">✓ ยืนยันชำระ</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ WEIGHT MODAL ══════════════════════════ -->
+<div class="modal-bg" id="wtModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-hd">
+    <div class="modal-title">⚖ ชั่งน้ำหนัก</div>
+    <button class="modal-x" onclick="closeModal('wtModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="mfg"><label>เลือกสินค้า</label><select class="mfi" id="wtProd" onchange="calcWt()"></select></div>
+    <div class="scale-scr">
+      <div class="scale-lbl">Net Weight</div>
+      <div class="scale-val" id="scaleVal">0.000</div>
+      <div class="scale-unit">kg — กิโลกรัม</div>
+    </div>
+    <div class="scale-btns">
+      <button class="scbtn sc-sim" onclick="simScale()">▶ จำลองชั่ง</button>
+      <button class="scbtn sc-tare" onclick="resetScale()">↺ TARE</button>
+    </div>
+    <div class="mfg"><label>หรือกรอกเอง (กก.)</label><input type="number" class="mfi" id="wtManual" step="0.001" min="0" placeholder="0.000" oninput="onManualWt()" style="font-family:var(--mono);font-size:20px;font-weight:700;text-align:right"></div>
+    <div class="calc-box">
+      <div><div class="calc-lbl" id="calcLbl">เลือกสินค้าก่อน</div><div class="calc-fml" id="calcFml">—</div></div>
+      <div class="calc-amt" id="calcAmt">฿0.00</div>
+    </div>
+  </div>
+  <div class="modal-ft">
+    <button class="mbtn-c" onclick="closeModal('wtModal')">ยกเลิก</button>
+    <button class="mbtn-o" onclick="addWtItem()">+ เพิ่มเข้าตะกร้า</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ SHIFT MODAL ═══════════════════════════ -->
+<div class="modal-bg" id="shiftModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-hd">
+    <div class="modal-title" id="shiftMTitle">กะทำงาน</div>
+    <button class="modal-x" onclick="closeModal('shiftModal')">✕</button>
+  </div>
+  <div class="modal-body" id="shiftMBody"></div>
+  <div class="modal-ft" id="shiftMFt"></div>
+</div>
+</div>
+
+<!-- ═══ RECEIPT MODAL ═════════════════════════ -->
+<div class="modal-bg" id="rcpModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-hd">
+    <div class="modal-title">🧾 ใบเสร็จ</div>
+    <button class="modal-x" onclick="closeModal('rcpModal')">✕</button>
+  </div>
+  <div class="modal-body" id="rcpBody"></div>
+  <div class="modal-ft">
+    <button class="mbtn-c" onclick="closeModal('rcpModal')">ปิด</button>
+    <button class="mbtn-o" onclick="window.print()">🖨 พิมพ์</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ DRAWER ANIM ════════════════════════════ -->
+<div id="drawerAnim">
+  <div class="drawer-box">
+    <span class="drawer-ico">🗃</span>
+    <div class="drawer-title">เก๊ะเปิดแล้ว!</div>
+    <div class="drawer-change" id="drawerTxt">เงินทอน <b>฿0.00</b></div>
+    <div style="font-size:12px;color:var(--gray-400);margin-top:6px">กรุณาทอนเงินให้ลูกค้า</div>
+  </div>
+</div>
+
+<script>
+/* ════════ DATA ════════════════════════════════ */
+const USERS = [
+  {id:1,name:'สมศักดิ์ มีสุข', short:'สศ', role:'ผู้จัดการ',  pin:'1234', color:'#7c3aed'},
+  {id:2,name:'มาลี รักดี',      short:'มล', role:'แคชเชียร์', pin:'1111', color:'#2563eb'},
+  {id:3,name:'อนุชา ทองใส',     short:'อช', role:'แคชเชียร์', pin:'2222', color:'#0d9488'},
+  {id:4,name:'วิภา สวัสดี',     short:'วภ', role:'แคชเชียร์', pin:'3333', color:'#d97706'},
+];
+const CATS = [
+  {id:'all',  lbl:'ทั้งหมด',     ico:'🏪', subs:[]},
+  {id:'fresh',lbl:'ของสด',       ico:'🥩', subs:['เนื้อสัตว์','อาหารทะเล','ไข่/นม','เบเกอรี่']},
+  {id:'veg',  lbl:'ผัก & ผลไม้', ico:'🥦', subs:['ผัก','ผลไม้','สมุนไพร']},
+  {id:'pack', lbl:'สินค้าแพ็ค', ico:'📦', subs:['เครื่องดื่ม','บะหมี่/ข้าว','ขนม','กระป๋อง']},
+  {id:'bulk', lbl:'ค้าส่ง',      ico:'🧺', subs:['ข้าวสาร','น้ำมัน','น้ำตาล/เกลือ']},
+  {id:'daily',lbl:'ของใช้',      ico:'🧴', subs:['ทำความสะอาด','ของใช้ส่วนตัว']},
+];
+const IMG={coke:'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=200&q=70',water:'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=200&q=70',bread:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&q=70',milk:'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&q=70',apple:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=200&q=70',chicken:'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=200&q=70',rice:'https://images.unsplash.com/photo-1536304993881-ff86e0c9f09d?w=200&q=70',watermelon:'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=200&q=70',noodle:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&q=70',tp:'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=200&q=70',pork:'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=200&q=70',spinach:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=200&q=70',tomato:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=200&q=70',egg:'https://images.unsplash.com/photo-1491524062933-cb0289261700?w=200&q=70',oil:'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=200&q=70'};
+const PRODS=[
+  {id:1,name:'หมูสามชั้นสด',cat:'fresh',sub:'เนื้อสัตว์',type:'weight',price:180,cost:130,bc:'2100001',code:'01',emoji:'🥩',img:IMG.pork,stock:null,min:null},
+  {id:2,name:'อกไก่สด',cat:'fresh',sub:'เนื้อสัตว์',type:'weight',price:95,cost:65,bc:'2100002',code:'02',emoji:'🍗',img:IMG.chicken,stock:null,min:null},
+  {id:3,name:'นมสด 1L',cat:'fresh',sub:'ไข่/นม',type:'unit',price:45,cost:30,bc:'8850006400021',emoji:'🥛',img:IMG.milk,stock:15,min:8},
+  {id:4,name:'ไข่ไก่ แผง 30 ฟอง',cat:'fresh',sub:'ไข่/นม',type:'unit',price:135,cost:100,bc:'8850001100001',emoji:'🥚',img:IMG.egg,stock:20,min:5},
+  {id:5,name:'ขนมปังแซนด์วิช',cat:'fresh',sub:'เบเกอรี่',type:'unit',price:35,cost:22,bc:'8850004032017',emoji:'🍞',img:IMG.bread,stock:3,min:5},
+  {id:6,name:'ผักโขมสด',cat:'veg',sub:'ผัก',type:'weight',price:40,cost:25,bc:'2200001',code:'11',emoji:'🥬',img:IMG.spinach,stock:null,min:null},
+  {id:7,name:'มะเขือเทศ',cat:'veg',sub:'ผัก',type:'weight',price:50,cost:30,bc:'2200002',code:'12',emoji:'🍅',img:IMG.tomato,stock:null,min:null},
+  {id:8,name:'แตงโม',cat:'veg',sub:'ผลไม้',type:'weight',price:25,cost:15,bc:'2200010',code:'21',emoji:'🍉',img:IMG.watermelon,stock:null,min:null},
+  {id:9,name:'แอปเปิ้ลฟูจิ',cat:'veg',sub:'ผลไม้',type:'weight',price:80,cost:50,bc:'2200011',code:'22',emoji:'🍎',img:IMG.apple,stock:null,min:null},
+  {id:10,name:'โค้ก 325ml',cat:'pack',sub:'เครื่องดื่ม',type:'unit',price:20,cost:13,bc:'8901491500055',emoji:'🥤',img:IMG.coke,stock:24,min:10},
+  {id:11,name:'น้ำดื่ม 1.5L',cat:'pack',sub:'เครื่องดื่ม',type:'unit',price:12,cost:7,bc:'8850006100024',emoji:'💧',img:IMG.water,stock:0,min:20},
+  {id:12,name:'มาม่าต้มยำ',cat:'pack',sub:'บะหมี่/ข้าว',type:'unit',price:7,cost:4,bc:'8850006532016',emoji:'🍜',img:IMG.noodle,stock:60,min:20},
+  {id:13,name:'ยาสีฟันคอลเกต',cat:'pack',sub:'ของใช้ส่วนตัว',type:'unit',price:55,cost:38,bc:'8850005010012',emoji:'🪥',img:IMG.tp,stock:8,min:5},
+  {id:14,name:'ข้าวหอมมะลิ 5kg',cat:'bulk',sub:'ข้าวสาร',type:'unit',price:150,cost:110,bc:'8850712000019',emoji:'🌾',img:IMG.rice,stock:20,min:5},
+  {id:15,name:'น้ำมันพืช 5L',cat:'bulk',sub:'น้ำมัน',type:'unit',price:280,cost:220,bc:'8850006700001',emoji:'🫙',img:IMG.oil,stock:10,min:3},
+  {id:16,name:'ข้าวหอมมะลิ 10kg',cat:'bulk',sub:'ข้าวสาร',type:'unit',price:290,cost:215,bc:'8850712000020',emoji:'🌾',img:IMG.rice,stock:8,min:3},
+  {id:17,name:'สบู่ก้อนลักซ์',cat:'daily',sub:'ของใช้ส่วนตัว',type:'unit',price:35,cost:22,bc:'8850006200053',emoji:'🧼',img:null,stock:15,min:5},
+];
+const ptMap={fresh:'pt-fresh',veg:'pt-veg',pack:'pt-pack',bulk:'pt-bulk',daily:'pt-daily'};
+const ptLbl={fresh:'ของสด',veg:'ผัก/ผลไม้',pack:'แพ็ค',bulk:'ค้าส่ง',daily:'ของใช้'};
+
+/* ════════ STATE ═══════════════════════════════ */
+let user=null, shift=null, cart=[], activeCat='all', activeSub='';
+let payMethod='', payTotal=0, cashStr='', wtW=0, scaleRaf=null;
+let selUser=null, pinStr='';
+
+/* ════════ CLOCK ════════════════════════════════ */
+setInterval(()=>{const el=document.getElementById('clock');if(el)el.textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}, 1000);
+
+/* ════════ LOGIN ════════════════════════════════ */
+function initLogin(){
+  document.getElementById('userList').innerHTML=USERS.map(u=>`
+    <div class="user-row" id="ur_${u.id}" onclick="selU(${u.id})">
+      <div class="user-av" style="background:${u.color}">${u.short}</div>
+      <div class="user-info"><div class="user-name">${u.name.split(' ')[0]}</div><div class="user-role">${u.role}</div></div>
+      <div class="user-check">✓</div>
+    </div>`).join('');
+}
+function selU(id){
+  selUser=USERS.find(u=>u.id===id); pinStr='';
+  document.querySelectorAll('.user-row').forEach(r=>r.classList.remove('sel'));
+  document.getElementById('ur_'+id).classList.add('sel');
+  document.getElementById('pinTitle').textContent=`PIN ของ ${selUser.name.split(' ')[0]}`;
+  document.getElementById('pinArea').classList.add('show');
+  document.getElementById('pinErr').textContent='';
+  renderPinDots(); buildPinPad();
+}
+function renderPinDots(){
+  document.getElementById('pinDots').innerHTML=Array(4).fill(0).map((_,i)=>`<div class="pin-dot${i<pinStr.length?' on':''}"></div>`).join('');
+}
+function buildPinPad(){
+  const keys=['1','2','3','4','5','6','7','8','9','⌫','0','✓'];
+  document.getElementById('pinPad').innerHTML=keys.map(k=>`<button class="pkey${k==='⌫'?' del':k==='✓'?' go':''}" onclick="pinTap('${k}')">${k}</button>`).join('');
+}
+function pinTap(k){
+  if(!selUser)return;
+  if(k==='⌫'){pinStr=pinStr.slice(0,-1);renderPinDots();return;}
+  if(k==='✓'){checkPin();return;}
+  if(pinStr.length>=4)return;
+  pinStr+=k; renderPinDots();
+  if(pinStr.length===4)setTimeout(checkPin,100);
+}
+function checkPin(){
+  if(pinStr===selUser.pin){
+    user=selUser;
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    initApp();
+    setTimeout(showOpenShift,300);
+  } else {
+    document.getElementById('pinErr').textContent='❌ PIN ไม่ถูกต้อง';
+    document.querySelectorAll('.pin-dot').forEach(d=>{d.classList.add('err');setTimeout(()=>d.classList.remove('err'),400);});
+    pinStr=''; renderPinDots();
+  }
+}
+function logout(){
+  if(shift&&!shift.endTime&&!confirm('กะยังเปิดอยู่ ต้องการออกหรือไม่?'))return;
+  user=null; pinStr=''; selUser=null;
+  document.querySelectorAll('.user-row').forEach(r=>r.classList.remove('sel'));
+  document.getElementById('pinArea').classList.remove('show');
+  document.getElementById('pinErr').textContent='';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+/* ════════ APP INIT ════════════════════════════ */
+function initApp(){
+  document.getElementById('tbUserAv').textContent=user.short;
+  document.getElementById('tbUserAv').style.background=user.color;
+  document.getElementById('tbUserNm').textContent=user.name.split(' ')[0];
+  renderCatTabs(); renderSubBar(); renderProds();
+  buildNumpad(); syncWtSel();
+}
+
+/* ════════ SHIFT ════════════════════════════════ */
+function showOpenShift(){
+  document.getElementById('shiftMTitle').textContent='🟢 เปิดกะทำงาน';
+  document.getElementById('shiftMBody').innerHTML=`
+    <div class="mfg"><label>พนักงาน</label><input class="mfi" value="${user.name}" readonly></div>
+    <div class="mfg"><label>เวลา</label><input class="mfi" value="${new Date().toLocaleString('th-TH')}" readonly></div>
+    <div class="mfg"><label>เงินยกยอด (฿)</label><input class="mfi" type="number" id="openCash" value="500" style="font-size:22px;font-weight:900;text-align:right"></div>`;
+  document.getElementById('shiftMFt').innerHTML=`<button class="mbtn-o mbtn-g" onclick="openShift()" style="flex:1;padding:14px;font-size:15px">🟢 เปิดกะ</button>`;
+  openModal('shiftModal');
+}
+function openShift(){
+  const cash=parseFloat(document.getElementById('openCash').value)||0;
+  shift={id:'SH'+Date.now().toString().slice(-6),userId:user.id,userName:user.name,startTime:new Date(),openCash:cash,sales:[],totalSales:0,txnCount:0,endTime:null};
+  closeModal('shiftModal'); updateShiftUI();
+}
+function updateShiftUI(){
+  if(!shift)return;
+  const dot=document.getElementById('shiftDot'), lbl=document.getElementById('shiftLbl');
+  if(shift.endTime){dot.classList.add('off');lbl.textContent='ปิดกะแล้ว';}
+  else{dot.classList.remove('off');lbl.textContent=user.name.split(' ')[0]+' | ฿'+shift.totalSales.toFixed(0);}
+}
+function showShiftMenu(){
+  if(!shift||shift.endTime){showOpenShift();return;}
+  const el=Math.floor((new Date()-shift.startTime)/60000);
+  document.getElementById('shiftMTitle').textContent='📊 สถานะกะ';
+  document.getElementById('shiftMBody').innerHTML=`
+    <div class="shift-rep">
+      <div class="shrow"><span class="sl">พนักงาน</span><span class="sv">${shift.userName}</span></div>
+      <div class="shrow"><span class="sl">รหัสกะ</span><span class="sv" style="font-family:var(--mono)">${shift.id}</span></div>
+      <div class="shrow"><span class="sl">เปิดกะ</span><span class="sv">${shift.startTime.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</span></div>
+      <div class="shrow"><span class="sl">ระยะเวลา</span><span class="sv">${Math.floor(el/60)} ชม. ${el%60} นาที</span></div>
+      <div class="shrow"><span class="sl">เงินยกยอด</span><span class="sv">฿${shift.openCash.toFixed(2)}</span></div>
+      <div class="shrow"><span class="sl">จำนวนบิล</span><span class="sv">${shift.txnCount} รายการ</span></div>
+      <div class="shrow total"><span class="sl">ยอดขายรวม</span><span class="sv">฿${shift.totalSales.toFixed(2)}</span></div>
+    </div>`;
+  document.getElementById('shiftMFt').innerHTML=`
+    <button class="mbtn-c" onclick="closeModal('shiftModal')">ปิด</button>
+    <button class="mbtn-o" style="background:var(--red)" onclick="showCloseShift()">🔴 ปิดกะ</button>`;
+  openModal('shiftModal');
+}
+function showCloseShift(){
+  const cashS=shift.sales.filter(s=>s.method==='เงินสด').reduce((a,s)=>a+s.total,0);
+  const exp=shift.openCash+cashS;
+  document.getElementById('shiftMTitle').textContent='🔴 ปิดกะ';
+  document.getElementById('shiftMBody').innerHTML=`
+    <div class="shift-rep">
+      <div class="shrow"><span class="sl">รหัสกะ</span><span class="sv" style="font-family:var(--mono)">${shift.id}</span></div>
+      <div class="shrow"><span class="sl">จำนวนบิล</span><span class="sv">${shift.txnCount}</span></div>
+      <div class="shrow"><span class="sl">ยอดเงินสด</span><span class="sv">฿${cashS.toFixed(2)}</span></div>
+      <div class="shrow"><span class="sl">QR/บัตร</span><span class="sv">฿${shift.sales.filter(s=>s.method!=='เงินสด').reduce((a,s)=>a+s.total,0).toFixed(2)}</span></div>
+      <div class="shrow total"><span class="sl">ยอดรวม</span><span class="sv">฿${shift.totalSales.toFixed(2)}</span></div>
+    </div>
+    <div class="mfg"><label>เงินในลิ้นชักจริง (฿) — คาดว่า ฿${exp.toFixed(2)}</label><input class="mfi" type="number" id="closeCash" value="${exp.toFixed(2)}" style="font-size:20px;font-weight:900;text-align:right"></div>`;
+  document.getElementById('shiftMFt').innerHTML=`
+    <button class="mbtn-c" onclick="showShiftMenu()">กลับ</button>
+    <button class="mbtn-o" style="background:var(--red)" onclick="closeShift()">ยืนยันปิดกะ</button>`;
+}
+function closeShift(){
+  shift.endTime=new Date(); shift.closeCash=parseFloat(document.getElementById('closeCash').value)||0;
+  closeModal('shiftModal'); updateShiftUI();
+  alert(`✓ ปิดกะสำเร็จ\nยอดขาย: ฿${shift.totalSales.toFixed(2)} | ${shift.txnCount} บิล`);
+}
+
+/* ════════ CATEGORIES ═══════════════════════════ */
+function renderCatTabs(){
+  const cnt={};CATS.forEach(c=>{cnt[c.id]=c.id==='all'?PRODS.length:PRODS.filter(p=>p.cat===c.id).length;});
+  document.getElementById('catTabs').innerHTML=CATS.map(c=>`
+    <div class="ctab${c.id===activeCat?' on':''}" onclick="setCat('${c.id}')">
+      ${c.ico} ${c.lbl} <span class="ctab-n">${cnt[c.id]}</span>
+    </div>`).join('');
+}
+function renderSubBar(){
+  const cat=CATS.find(c=>c.id===activeCat), el=document.getElementById('subBar');
+  if(!cat?.subs.length){el.style.display='none';return;}
+  el.style.display='flex';
+  el.innerHTML=['ทั้งหมด',...cat.subs].map(s=>`<div class="spill${(s==='ทั้งหมด'&&!activeSub)||s===activeSub?' on':''}" onclick="setSub('${s}')">${s}</div>`).join('');
+}
+function setCat(id){activeCat=id;activeSub='';renderCatTabs();renderSubBar();renderProds();}
+function setSub(s){activeSub=s==='ทั้งหมด'?'':s;renderSubBar();renderProds();}
+
+/* ════════ PRODUCTS ═════════════════════════════ */
+function getSt(p){if(p.type==='weight')return'wt';if(p.stock===0)return'out';if(p.stock<=p.min)return'low';return'ok';}
+function getCartQ(id){const c=cart.find(x=>x.id===id&&!x.isWt);return c?c.qty:0;}
+function getList(){
+  const q=(document.getElementById('srch')?.value||'').toLowerCase();
+  return PRODS.filter(p=>{
+    const cOk=activeCat==='all'||p.cat===activeCat;
+    const sOk=!activeSub||p.sub===activeSub;
+    const qOk=!q||p.name.toLowerCase().includes(q)||p.bc.includes(q);
+    return cOk&&sOk&&qOk;
+  });
+}
+function renderProds(){
+  const list=getList(), el=document.getElementById('prodGrid');
+  if(!list.length){el.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px 0;color:var(--gray-300)"><div style="font-size:36px;margin-bottom:8px">🔍</div><div style="font-size:13px;font-weight:600">ไม่พบสินค้า</div></div>`;return;}
+  let html='';
+  if(activeCat!=='all'&&!activeSub){
+    const cat=CATS.find(c=>c.id===activeCat);
+    const subs=cat?.subs?.filter(s=>list.some(p=>p.sub===s))||[];
+    subs.forEach(s=>{
+      html+=`<div class="sec-hd"><div class="sec-hd-tx">${s}</div><div class="sec-hd-ln"></div></div>`;
+      html+=list.filter(p=>p.sub===s).map(pcHTML).join('');
+    });
+    const oth=list.filter(p=>!subs.includes(p.sub));
+    if(oth.length){html+=`<div class="sec-hd"><div class="sec-hd-tx">อื่นๆ</div><div class="sec-hd-ln"></div></div>`;html+=oth.map(pcHTML).join('');}
+  } else html=list.map(pcHTML).join('');
+  el.innerHTML=html;
+}
+function pcHTML(p){
+  const st=getSt(p),cq=getCartQ(p.id),oos=st==='out';
+  let sb='',stx='';
+  if(st==='out')sb=`<div class="pc-stk s-out">หมด</div>`;
+  else if(st==='low')sb=`<div class="pc-stk s-low">ต่ำ</div>`;
+  if(st==='wt')stx=`<div class="pc-wt">⚖ ชั่ง</div>`;
+  else if(st==='out')stx=`<div class="pc-st out">หมดสต็อก</div>`;
+  else if(st==='low')stx=`<div class="pc-st low">⚠ ${p.stock} ชิ้น</div>`;
+  else stx=`<div class="pc-st">${p.stock} ชิ้น</div>`;
+  return `<div class="pc${oos?' oos':''}" onclick="addProd(${p.id})">
+    <div class="pc-img">
+      ${p.img?`<img src="${p.img}" loading="lazy" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="pc-emoji" style="display:none">${p.emoji}</span>`:`<span class="pc-emoji">${p.emoji}</span>`}
+      <div class="pc-type ${ptMap[p.cat]||'pt-pack'}">${ptLbl[p.cat]||''}</div>
+      ${sb}
+      <div class="pc-cbadge${cq>0?' on':''}" id="qb_${p.id}">${cq}</div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-nm">${p.name}</div>
+      <div><span class="pc-pr">฿${p.price.toFixed(2)}</span><span class="pc-unit">${p.type==='weight'?'/กก.':'/ชิ้น'}</span></div>
+      ${stx}
+    </div>
+  </div>`;
+}
+/* ══ EAN-13 Weight barcode decoder ══
+   Format: 2XXPPPPPWWWWWC
+   2=prefix, XX=product code, PPPPP=price*100, WWWWW=weight*1000, C=check */
+function decodeWeightBC(bc){
+  if(!bc||bc.length!==13||bc[0]!=='2')return null;
+  const code=bc.slice(1,3);
+  const weightGrams=parseInt(bc.slice(8,13));
+  const weight=weightGrams/1000;
+  const price=parseInt(bc.slice(3,8))/100;
+  if(isNaN(weight)||weight<=0)return null;
+  return{code,weight,price,total:parseFloat((weight*price).toFixed(2))};
+}
+
+function onScan(e){
+  if(e.key!=='Enter')return;
+  const v=document.getElementById('srch').value.trim();
+  document.getElementById('srch').value='';
+
+  // 1. Try weight barcode first (starts with 2, 13 digits)
+  if(v.length===13&&v[0]==='2'){
+    const decoded=decodeWeightBC(v);
+    if(decoded){
+      // find matching product by code
+      const prod=PRODS.find(p=>p.code===decoded.code||p.bc===v.slice(0,7));
+      const name=prod?prod.name:'สินค้าชั่งน้ำหนัก ('+decoded.code+')';
+      const emoji=prod?prod.emoji:'⚖';
+      const img=prod?prod.img:null;
+      // Add as pre-calculated weight item
+      cart.push({
+        id:'wbc_'+Date.now(),
+        name:name+' ('+decoded.weight.toFixed(3)+' kg)',
+        price:decoded.total,qty:1,
+        img,emoji,isWt:true,
+        bcInfo:'฿'+decoded.price+'/kg · '+decoded.weight.toFixed(3)+' kg'
+      });
+      renderCart();renderProds();
+
+      // flash feedback
+      const el=document.getElementById('srch');
+      el.placeholder='✓ '+name+' '+decoded.weight.toFixed(3)+'kg = ฿'+decoded.total;
+      setTimeout(()=>el.placeholder='ค้นหาหรือสแกนบาร์โค้ด...',2000);
+      return;
+    }
+  }
+
+  // 2. Normal product barcode
+  const p=PRODS.find(x=>x.bc===v);
+  if(p){addProd(p.id);renderProds();}
+}
+
+/* ════════ CART ═════════════════════════════════ */
+function addProd(id){
+  const p=PRODS.find(x=>x.id===id);if(!p)return;
+  if(p.type==='weight'){document.getElementById('wtProd').value=id;calcWt();openModal('wtModal');return;}
+  if(p.stock===0)return;
+  const ci=cart.find(x=>x.id===id&&!x.isWt);
+  if(ci){if(ci.qty>=p.stock)return;ci.qty++;}
+  else cart.push({id,name:p.name,price:p.price,qty:1,img:p.img,emoji:p.emoji,isWt:false});
+  renderCart();renderProds();
+}
+function chgQty(id,isWt,d){
+  const ci=cart.find(x=>x.id==id&&x.isWt==isWt);if(!ci)return;
+  ci.qty+=d;
+  if(ci.qty<=0)cart=cart.filter(x=>!(x.id==id&&x.isWt==isWt));
+  else{const p=PRODS.find(x=>x.id==id);if(p&&!isWt&&ci.qty>p.stock)ci.qty=p.stock;}
+  renderCart();renderProds();
+}
+function remCI(id,isWt){cart=cart.filter(x=>!(x.id==id&&x.isWt==isWt));renderCart();renderProds();}
+function clearCart(){cart=[];renderCart();renderProds();}
+
+function cartItemsHTML(){
+  if(!cart.length)return`<div class="cart-empty"><div class="cart-empty-ico">🛒</div><div style="font-size:13px;font-weight:600">ยังไม่มีสินค้า</div></div>`;
+  return cart.map(ci=>`
+    <div class="ci">
+      <div class="ci-img">${ci.img?`<img src="${ci.img}" alt="" onerror="this.style.display='none'">`:''}${ci.emoji?`<span${ci.img?' style="display:none"':''}>${ci.emoji}</span>`:''}</div>
+      <div class="ci-info">
+        <div class="ci-nm">${ci.name}</div>
+        <div class="ci-sub">฿${ci.price.toFixed(2)}${ci.isWt?'':' × '+ci.qty}</div>
+      </div>
+      <div class="ci-r">
+        <div class="ci-tot">฿${(ci.price*ci.qty).toFixed(2)}</div>
+        ${!ci.isWt?`<div class="qw">
+          <button class="qb m" onclick="chgQty('${ci.id}',false,-1)">−</button>
+          <span class="qn">${ci.qty}</span>
+          <button class="qb" onclick="chgQty('${ci.id}',false,1)">+</button>
+        </div>`:''}
+      </div>
+      <button class="ci-del" onclick="remCI('${ci.id}',${ci.isWt})">✕</button>
+    </div>`).join('');
+}
+
+function cartFooterHTML(pfx=''){
+  const sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  const dv=parseFloat(document.getElementById('discAmt'+pfx)?.value)||0;
+  const dt=document.getElementById('discType'+pfx)?.value||'amt';
+  const disc=dt==='pct'?sub*dv/100:Math.min(dv,sub);
+  const after=Math.max(0,sub-disc),vat=after*.07,total=after+vat;
+  const discRow=disc>0?`<div class="sr disc"><span class="sl">ส่วนลด</span><span class="sv">-฿${disc.toFixed(2)}</span></div>`:'';
+  return`
+    <div class="disc-row">
+      <div class="disc-w"><span class="disc-lbl">ส่วนลด</span><input class="disc-inp" type="number" id="discAmt${pfx}" placeholder="0" min="0" oninput="renderCart()"></div>
+      <select class="disc-sel" id="discType${pfx}" onchange="renderCart()"><option value="amt">฿ บาท</option><option value="pct">%</option></select>
+    </div>
+    <div class="summ">
+      <div class="sr"><span class="sl">ยอดรวม</span><span class="sv">฿${sub.toFixed(2)}</span></div>
+      ${discRow}
+      <div class="sr"><span class="sl">VAT 7%</span><span class="sv">฿${vat.toFixed(2)}</span></div>
+      <div class="sdiv"></div>
+      <div class="tot-row"><span class="tot-lbl">💳 ยอดชำระ</span><span class="tot-amt">฿${total.toFixed(2)}</span></div>
+    </div>
+    <div class="pay-grid">
+      <button class="pbtn pb-cash" onclick="startPay('เงินสด','💵')"><span class="pbtn-i">💵</span><span class="pbtn-l">เงินสด</span><span class="pbtn-s">Cash</span></button>
+      <button class="pbtn pb-qr" onclick="startPay('QR พร้อมเพย์','📱')"><span class="pbtn-i">📱</span><span class="pbtn-l">QR Code</span><span class="pbtn-s">PromptPay</span></button>
+      <button class="pbtn pb-card" onclick="startPay('บัตรเครดิต','💳')"><span class="pbtn-i">💳</span><span class="pbtn-l">บัตรเครดิต</span><span class="pbtn-s">Credit/Debit</span></button>
+      <button class="pbtn pb-spl" onclick="startPay('แบ่งจ่าย','🔀')"><span class="pbtn-i">🔀</span><span class="pbtn-l">แบ่งจ่าย</span><span class="pbtn-s">Split</span></button>
+    </div>`;
+}
+
+function calcCartTotals(){
+  const sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  // try desk first, then sheet
+  const dv=parseFloat(document.getElementById('discAmtD')?.value||document.getElementById('discAmtS')?.value)||0;
+  const dt=document.getElementById('discTypeD')?.value||document.getElementById('discTypeS')?.value||'amt';
+  const disc=dt==='pct'?sub*dv/100:Math.min(dv,sub);
+  const after=Math.max(0,sub-disc),vat=after*.07,total=after+vat;
+  return{sub,disc,vat,total};
+}
+
+function renderCart(){
+  const cnt=cart.reduce((s,x)=>s+x.qty,0);
+  const itemsHTML=cartItemsHTML();
+  // Desktop
+  const db=document.getElementById('cartBodyD');
+  if(db){db.innerHTML=itemsHTML;}
+  const df=document.getElementById('cartFtD');
+  if(df){df.innerHTML=cartFooterHTML('D');}
+  document.getElementById('cartCntD').textContent=cnt;
+  // Sheet
+  const sb=document.getElementById('cartBodyS');
+  if(sb){sb.innerHTML=itemsHTML;}
+  const sf=document.getElementById('cartFtS');
+  if(sf){sf.innerHTML=cartFooterHTML('S');}
+  document.getElementById('cartCntS').textContent=cnt;
+  // FAB
+  const fab=document.getElementById('cartFab'), fbadge=document.getElementById('cartFabBadge');
+  fab.style.display=cnt>0?'flex':'flex';
+  fbadge.textContent=cnt;
+  fabadge_toggle(cnt>0);
+}
+function fabadge_toggle(show){const el=document.getElementById('cartFabBadge');el.className='cart-fab-badge'+(show?' on':'');}
+
+function openCartSheet(){document.getElementById('cartSheet').classList.add('open');}
+function closeCartSheet(){document.getElementById('cartSheet').classList.remove('open');}
+
+/* ════════ PAYMENT ══════════════════════════════ */
+function startPay(method,icon){
+  if(!cart.length){alert('ยังไม่มีสินค้า');return;}
+  if(!shift||shift.endTime){alert('กรุณาเปิดกะก่อน');showOpenShift();return;}
+  const{total}=calcCartTotals();
+  payMethod=method;payTotal=total;cashStr='';
+  document.getElementById('payTitle').textContent=icon+' '+method;
+  document.getElementById('payTag').textContent=icon+' '+method;
+  document.getElementById('payAmt').textContent=total.toFixed(2);
+  const cp=document.getElementById('cashPart');
+  cp.style.display=method==='เงินสด'?'block':'none';
+  updateCashDisp();buildQuickAmts();
+  closeCartSheet();
+  openModal('payModal');
+}
+function updateCashDisp(){
+  const el=document.getElementById('cashVal');
+  el.textContent=cashStr||'_';el.className='cash-val'+(cashStr?'':' z');
+  updateChange();
+}
+function updateChange(){
+  const rcv=parseFloat(cashStr)||0,diff=rcv-payTotal;
+  const box=document.getElementById('changeBox'),lbl=document.getElementById('cLbl'),val=document.getElementById('cVal');
+  if(!cashStr||rcv===0){box.className='change-box';lbl.className='cb-lbl';lbl.textContent='รับเงินมา';val.className='cb-val';val.textContent='฿0.00';}
+  else if(diff>0.004){box.className='change-box cb-ok';lbl.className='cb-lbl ok-c';lbl.textContent='💰 เงินทอน';val.className='cb-val ok-c';val.textContent='฿'+diff.toFixed(2);}
+  else if(Math.abs(diff)<0.005){box.className='change-box cb-ev';lbl.className='cb-lbl ev-c';lbl.textContent='✓ ไม่มีเงินทอน';val.className='cb-val ev-c';val.textContent='฿0.00';}
+  else{box.className='change-box cb-und';lbl.className='cb-lbl und-c';lbl.textContent='⚠ เงินไม่พอ';val.className='cb-val und-c';val.textContent='-฿'+Math.abs(diff).toFixed(2);}
+}
+function buildNumpad(){
+  document.getElementById('numpad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','.'].map(k=>`<button class="nk${k==='⌫'?' del':''}" onclick="npTap('${k}')">${k}</button>`).join('');
+}
+function npTap(k){
+  if(k==='⌫')cashStr=cashStr.slice(0,-1);
+  else if(k==='.'&&cashStr.includes('.'))return;
+  else if(cashStr.includes('.')&&cashStr.split('.')[1]?.length>=2)return;
+  else cashStr+=k;
+  updateCashDisp();
+}
+function buildQuickAmts(){
+  const t=payTotal;
+  const opts=[...new Set([50,100,500,1000,Math.ceil(t/50)*50,Math.ceil(t/100)*100,Math.ceil(t/10)*10].filter(v=>v>=t).sort((a,b)=>a-b))].slice(0,5);
+  document.getElementById('quickRow').innerHTML=opts.map(a=>`<button class="qa" onclick="setQ(${a})">฿${a}</button>`).join('');
+}
+function setQ(v){cashStr=String(v);updateCashDisp();}
+function confirmPay(){
+  const{sub,disc,vat,total}=calcCartTotals();
+  const rcv=parseFloat(cashStr)||total;
+  if(payMethod==='เงินสด'&&rcv<total-0.004){alert('เงินไม่พอ');return;}
+  const change=payMethod==='เงินสด'?Math.max(0,rcv-total):0;
+  const rcp='RCP'+Date.now().toString().slice(-6);
+  closeModal('payModal');
+  cart.forEach(ci=>{const p=PRODS.find(x=>x.id==ci.id);if(p&&!ci.isWt&&typeof p.stock==='number')p.stock-=ci.qty;});
+  if(shift){shift.sales.push({id:rcp,total,method:payMethod,time:new Date()});shift.totalSales+=total;shift.txnCount++;updateShiftUI();}
+  const snap=[...cart];clearCart();
+  if(payMethod==='เงินสด'){
+    document.getElementById('drawerTxt').innerHTML=`เงินทอน <b>฿${change.toFixed(2)}</b>`;
+    const da=document.getElementById('drawerAnim');da.classList.add('on');
+    setTimeout(()=>{da.classList.remove('on');showReceipt(rcp,snap,sub,disc,vat,total,rcv,change);},2200);
+  } else showReceipt(rcp,snap,sub,disc,vat,total,rcv,change);
+}
+function showReceipt(rcp,snap,sub,disc,vat,total,rcv,change){
+  document.getElementById('rcpBody').innerHTML=`<div class="rcp">
+    <div class="rcp-hd">POSMART</div>
+    <div class="rcp-info">สำนักงานใหญ่</div>
+    <div class="rcp-info">${new Date().toLocaleString('th-TH')}</div>
+    <div class="rcp-info">ใบเสร็จ: ${rcp} | กะ: ${shift?.id||'—'}</div>
+    <div class="rcp-info">แคชเชียร์: ${user?.name||'—'}</div>
+    <hr class="rcp-ln">
+    ${snap.map(ci=>`<div class="rcp-row"><span style="max-width:155px;overflow:hidden;white-space:nowrap;font-size:11px">${ci.name}${ci.isWt?'':' ×'+ci.qty}</span><span>฿${(ci.price*ci.qty).toFixed(2)}</span></div>`).join('')}
+    <hr class="rcp-ln">
+    ${disc>0?`<div class="rcp-row"><span>ส่วนลด</span><span>-฿${disc.toFixed(2)}</span></div>`:''}
+    <div class="rcp-row"><span>VAT 7%</span><span>฿${vat.toFixed(2)}</span></div>
+    <hr class="rcp-ln">
+    <div class="rcp-row rcp-tot"><span>รวม</span><span>฿${total.toFixed(2)}</span></div>
+    <div class="rcp-row" style="font-size:10px;color:#888"><span>ชำระ</span><span>${payMethod}</span></div>
+    ${payMethod==='เงินสด'?`<div class="rcp-row" style="font-size:10px;color:#888"><span>รับมา</span><span>฿${rcv.toFixed(2)}</span></div><div class="rcp-row" style="font-size:10px;color:#888"><span>ทอน</span><span>฿${change.toFixed(2)}</span></div>`:''}
+    <hr class="rcp-ln"><div style="text-align:center;font-size:10px;color:#888">ขอบคุณที่ใช้บริการ 🙏</div></div>`;
+  openModal('rcpModal');
+}
+
+/* ════════ WEIGHT ════════════════════════════════ */
+function syncWtSel(){
+  document.getElementById('wtProd').innerHTML='<option value="">-- เลือกสินค้า --</option>'+PRODS.filter(p=>p.type==='weight').map(p=>`<option value="${p.id}">${p.emoji} ${p.name} — ฿${p.price}/กก.</option>`).join('');
+}
+function calcWt(){
+  const pid=parseInt(document.getElementById('wtProd').value),p=PRODS.find(x=>x.id===pid);
+  const lbl=document.getElementById('calcLbl'),fml=document.getElementById('calcFml'),amt=document.getElementById('calcAmt');
+  if(!p){lbl.textContent='เลือกสินค้าก่อน';fml.textContent='—';amt.textContent='฿0.00';return;}
+  lbl.textContent=p.name;fml.textContent=`${wtW.toFixed(3)} กก. × ฿${p.price}/กก.`;amt.textContent='฿'+(wtW*p.price).toFixed(2);
+}
+function simScale(){
+  cancelAnimationFrame(scaleRaf);const target=parseFloat((0.2+Math.random()*4.5).toFixed(3));let cur=0;
+  const step=()=>{cur=parseFloat(Math.min(cur+target/18,target).toFixed(3));document.getElementById('scaleVal').textContent=cur.toFixed(3);document.getElementById('wtManual').value=cur.toFixed(3);wtW=cur;calcWt();if(cur<target)scaleRaf=requestAnimationFrame(step);};
+  scaleRaf=requestAnimationFrame(step);
+}
+function resetScale(){cancelAnimationFrame(scaleRaf);wtW=0;document.getElementById('scaleVal').textContent='0.000';document.getElementById('wtManual').value='';calcWt();}
+function onManualWt(){wtW=parseFloat(document.getElementById('wtManual').value)||0;document.getElementById('scaleVal').textContent=wtW.toFixed(3);calcWt();}
+function addWtItem(){
+  const pid=parseInt(document.getElementById('wtProd').value),p=PRODS.find(x=>x.id===pid);
+  if(!p||wtW<=0){alert('เลือกสินค้าและกรอกน้ำหนัก');return;}
+  cart.push({id:p.id+'_w'+Date.now(),name:`${p.name} (${wtW.toFixed(3)} กก.)`,price:parseFloat((wtW*p.price).toFixed(2)),qty:1,img:p.img,emoji:p.emoji,isWt:true});
+  closeModal('wtModal');renderCart();resetScale();
+}
+
+/* ════════ MODALS ════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+document.getElementById('wtProd').addEventListener('change',calcWt);
+
+/* START */
+initLogin();
+renderCart();
+</script>
+</body>
+</html>
